@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Log In - FreelanceHub{% endblock %}
+
+{% block extra_head %}
+<!-- Google Identity Services Library -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-[85vh] flex items-center justify-center px-4 py-12 relative overflow-hidden">
+  <!-- Glowing Background Orbs -->
+  <div class="absolute top-1/4 left-1/3 w-80 h-80 bg-brand-blue/15 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="absolute bottom-1/4 right-1/3 w-80 h-80 bg-brand-purple/15 rounded-full blur-3xl pointer-events-none"></div>
+
+  <div class="w-full max-w-md relative z-10">
+    <div class="card p-8 sm:p-10 border border-gray-200/60 dark:border-dark-border/80 shadow-3d-lg dark:shadow-3d-dark-lg">
+      <div class="text-center mb-8">
+        <h1 class="text-3xl font-display font-black text-gray-900 dark:text-white tracking-tight mb-2">
+          Welcome back
+        </h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400">
+          Enter your credentials to access your account
+        </p>
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 text-sm font-semibold flex items-start gap-2">
+          <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5"></i>
+          <div>
+            {% for error in form.non_field_errors %}
+              <p>{{ error }}</p>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Google Sign-In Button -->
+      {% if GOOGLE_OAUTH_CLIENT_ID %}
+      <div class="mb-6">
+        <div id="google-signin-btn" class="flex justify-center"></div>
+
+        <!-- Hidden form to POST the Google credential to our backend -->
+        <form id="google-oauth-form" method="POST" action="{% url 'accounts:google_oauth_callback' %}" style="display:none;">
+          {% csrf_token %}
+          <input type="hidden" name="credential" id="google-credential-input" />
+        </form>
+
+        <!-- Divider -->
+        <div class="relative my-6">
+          <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-gray-200 dark:border-dark-border/60"></div>
+          </div>
+          <div class="relative flex justify-center">
+            <span class="bg-white dark:bg-dark-card px-4 text-xs font-bold text-slate-400 uppercase tracking-wider">
+              Or continue with email
+            </span>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <form method="POST" action="{% url 'accounts:login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" class="space-y-5">
+        {% csrf_token %}
+        <div>
+          <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2">
+            Email Address
+          </label>
+          {{ form.email }}
+          {% if form.email.errors %}
+            <p class="text-xs text-red-500 mt-1 font-semibold">{{ form.email.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">
+              Password
+            </label>
+            <a href="{% url 'accounts:forgot_password' %}" class="text-xs font-bold text-brand-blue hover:text-brand-indigo transition">
+              Forgot password?
+            </a>
+          </div>
+          {{ form.password }}
+          {% if form.password.errors %}
+            <p class="text-xs text-red-500 mt-1 font-semibold">{{ form.password.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="w-full btn-primary py-3 rounded-xl font-bold text-base shadow-lg">
+          Sign In
+        </button>
+      </form>
+
+      <!-- Quick Demo Login Helpers -->
+      <div class="mt-8 pt-6 border-t border-gray-100 dark:border-dark-border/60">
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider text-center mb-3">
+          Quick Demo Accounts (1-Click Fill)
+        </p>
+        <div class="grid grid-cols-3 gap-2">
+          <button 
+            type="button" 
+            onclick="fillLogin('client1@test.com', '123456')" 
+            class="text-[11px] font-bold py-1.5 px-2 bg-gray-100 hover:bg-gray-200 dark:bg-dark-border/50 dark:hover:bg-dark-border rounded-lg text-slate-700 dark:text-slate-300 transition text-center truncate"
+          >
+            Client (John)
+          </button>
+          <button 
+            type="button" 
+            onclick="fillLogin('dev@test.com', '123456')" 
+            class="text-[11px] font-bold py-1.5 px-2 bg-gray-100 hover:bg-gray-200 dark:bg-dark-border/50 dark:hover:bg-dark-border rounded-lg text-slate-700 dark:text-slate-300 transition text-center truncate"
+          >
+            Freelancer (Dev)
+          </button>
+          <button 
+            type="button" 
+            onclick="fillLogin('admin@test.com', 'admin123')" 
+            class="text-[11px] font-bold py-1.5 px-2 bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/30 dark:hover:bg-purple-900/40 rounded-lg text-brand-purple transition text-center truncate"
+          >
+            Admin Portal
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-6 text-center text-sm text-slate-500">
+        Don't have an account? 
+        <a href="{% url 'accounts:register' %}" class="font-bold text-brand-green hover:underline">
+          Join now
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function fillLogin(email, password) {
+    const emailField = document.querySelector('input[name="email"]');
+    const passField = document.querySelector('input[name="password"]');
+    if (emailField && passField) {
+      emailField.value = email;
+      passField.value = password;
+    }
+  }
+
+  // Initialize Google Sign-In
+  {% if GOOGLE_OAUTH_CLIENT_ID %}
+  window.addEventListener('load', function() {
+    if (typeof google !== 'undefined' && google.accounts) {
+      google.accounts.id.initialize({
+        client_id: '{{ GOOGLE_OAUTH_CLIENT_ID }}',
+        callback: handleGoogleSignIn,
+        auto_select: false,
+        cancel_on_tap_outside: true,
+      });
+
+      google.accounts.id.renderButton(
+        document.getElementById('google-signin-btn'),
+        {
+          theme: document.documentElement.classList.contains('dark') ? 'filled_black' : 'outline',
+          size: 'large',
+          width: 380,
+          text: 'signin_with',
+          shape: 'pill',
+          logo_alignment: 'left',
+        }
+      );
+    }
+  });
+
+  function handleGoogleSignIn(response) {
+    if (response.credential) {
+      document.getElementById('google-credential-input').value = response.credential;
+      document.getElementById('google-oauth-form').submit();
+    }
+  }
+  {% endif %}
+</script>
+{% endblock %}

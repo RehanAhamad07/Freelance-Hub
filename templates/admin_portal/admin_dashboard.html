@@ -1,0 +1,355 @@
+{% extends 'base.html' %}
+{% load static currency_tags %}
+
+{% block title %}Administrator Control Center - FreelanceHub{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  
+  <!-- Header Banner -->
+  <div class="card p-8 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-3d-lg border border-indigo-900/50 mb-8">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="badge badge-purple text-xs font-bold uppercase tracking-wider">Super Administrator</span>
+        </div>
+        <h1 class="text-3xl font-display font-black tracking-tight">Admin Operations Center</h1>
+        <p class="text-xs text-indigo-200 mt-1">Manage platform dispute arbitrations, user verification, KYC audits, and listings.</p>
+      </div>
+
+      <div class="flex gap-4 text-xs font-bold">
+        <div class="p-3 bg-white/10 backdrop-blur-md rounded-xl text-center">
+          <span class="text-slate-300 block text-[10px] uppercase">Registered Users</span>
+          <span class="text-xl font-display font-extrabold text-white">{{ users.count }}</span>
+        </div>
+        <div class="p-3 bg-white/10 backdrop-blur-md rounded-xl text-center">
+          <span class="text-slate-300 block text-[10px] uppercase">Open Disputes</span>
+          <span class="text-xl font-display font-extrabold text-red-400">{{ disputes.count }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="flex flex-wrap gap-4 border-b border-gray-200 dark:border-dark-border mb-6">
+    <button onclick="switchAdminTab('users')" id="tab-btn-users" class="pb-3 font-bold text-sm border-b-2 border-brand-purple text-brand-purple flex items-center gap-2">
+      <i data-lucide="users" class="w-4 h-4"></i> User Management ({{ users.count }})
+    </button>
+    <button onclick="switchAdminTab('disputes')" id="tab-btn-disputes" class="pb-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-gray-900 dark:hover:text-white flex items-center gap-2">
+      <i data-lucide="alert-triangle" class="w-4 h-4"></i> Dispute Arbitrations ({{ disputes.count }})
+    </button>
+    <button onclick="switchAdminTab('analytics')" id="tab-btn-analytics" class="pb-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-gray-900 dark:hover:text-white flex items-center gap-2">
+      <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Financial Analytics
+    </button>
+    <button onclick="switchAdminTab('gigs')" id="tab-btn-gigs" class="pb-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-gray-900 dark:hover:text-white flex items-center gap-2">
+      <i data-lucide="briefcase" class="w-4 h-4"></i> Gigs ({{ services.count }})
+    </button>
+    <button onclick="switchAdminTab('jobs')" id="tab-btn-jobs" class="pb-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-gray-900 dark:hover:text-white flex items-center gap-2">
+      <i data-lucide="file-text" class="w-4 h-4"></i> Jobs ({{ jobs.count }})
+    </button>
+  </div>
+
+  <!-- TAB 1: USERS -->
+  <div id="tab-users" class="space-y-4">
+    <div class="card p-6 overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="border-b border-gray-100 dark:border-dark-border/60 text-slate-400 uppercase font-bold tracking-wider">
+            <th class="py-3 px-3">User</th>
+            <th class="py-3 px-3">Roles</th>
+            <th class="py-3 px-3">KYC Verification</th>
+            <th class="py-3 px-3">Wallet</th>
+            <th class="py-3 px-3">Status</th>
+            <th class="py-3 px-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-800/60 font-medium">
+          {% for u in users %}
+            <tr class="hover:bg-gray-50/50 dark:hover:bg-dark/40 transition">
+              <td class="py-3 px-3">
+                <div class="flex items-center gap-2.5">
+                  {% if u.profile_picture %}
+                    <img src="{{ u.profile_picture }}" alt="{{ u.display_name }}" class="w-8 h-8 rounded-full object-cover" />
+                  {% else %}
+                    <div class="w-8 h-8 rounded-full bg-brand-blue/20 text-brand-blue font-bold flex items-center justify-center text-xs">
+                      {{ u.display_name|slice:":1" }}
+                    </div>
+                  {% endif %}
+                  <div>
+                    <h4 class="font-bold text-gray-900 dark:text-white text-sm">{{ u.display_name }}</h4>
+                    <span class="text-slate-400 text-[11px]">{{ u.email }}</span>
+                  </div>
+                </div>
+              </td>
+
+              <td class="py-3 px-3">
+                {% for r in u.roles %}
+                  <span class="badge badge-blue text-[10px] mr-1 uppercase">{{ r }}</span>
+                {% endfor %}
+              </td>
+
+              <td class="py-3 px-3">
+                <form action="{% url 'accounts:admin_verification' u.id %}" method="POST" class="flex items-center gap-2 m-0">
+                  {% csrf_token %}
+                  <select name="status" onchange="this.form.submit()" class="input-primary text-[11px] py-1 px-2 font-bold w-28">
+                    <option value="unverified" {% if u.verification_status == 'unverified' %}selected{% endif %}>Unverified</option>
+                    <option value="pending" {% if u.verification_status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="verified" {% if u.verification_status == 'verified' %}selected{% endif %}>Verified</option>
+                    <option value="rejected" {% if u.verification_status == 'rejected' %}selected{% endif %}>Rejected</option>
+                  </select>
+                  {% if u.verification_document %}
+                    <a href="{{ u.verification_document }}" target="_blank" title="View Document" class="text-brand-blue">
+                      <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                  {% endif %}
+                </form>
+              </td>
+
+              <td class="py-3 px-3 font-bold text-brand-green">
+                {% format_price u.wallet_balance 'USD' %}
+              </td>
+
+              <td class="py-3 px-3">
+                {% if u.is_banned %}
+                  <span class="badge badge-pink text-[10px] font-bold">Banned</span>
+                {% else %}
+                  <span class="badge badge-green text-[10px] font-bold">Active</span>
+                {% endif %}
+              </td>
+
+              <td class="py-3 px-3 text-right">
+                {% if not u.is_portal_admin %}
+                  {% if u.is_banned %}
+                    <form action="{% url 'accounts:admin_unban_user' u.id %}" method="POST" class="inline m-0">
+                      {% csrf_token %}
+                      <button type="submit" class="btn-secondary text-[11px] py-1 px-3 text-emerald-600">Unban</button>
+                    </form>
+                  {% else %}
+                    <button onclick="openBanModal('{{ u.id }}', '{{ u.display_name|escapejs }}')" class="btn-secondary text-[11px] py-1 px-3 text-red-500 hover:bg-red-50">
+                      Ban User
+                    </button>
+                  {% endif %}
+                {% else %}
+                  <span class="text-slate-400 text-[11px] italic">Admin</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 2: DISPUTES -->
+  <div id="tab-disputes" class="space-y-6 hidden">
+    {% if disputes %}
+      <div class="space-y-6">
+        {% for d in disputes %}
+          <div class="card p-6 border-2 border-red-200/80 dark:border-red-900/60 shadow-3d-md space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-gray-100 dark:border-dark-border">
+              <div>
+                <span class="badge badge-pink text-xs font-bold uppercase mb-1">Disputed Order #{{ d.id }}</span>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white">{{ d.service.title }}</h3>
+                <p class="text-xs text-slate-400">Category: <strong class="text-red-500">{{ d.dispute_category }}</strong> • Opened {{ d.dispute_opened_at|date:"M d, Y" }}</p>
+              </div>
+              <div class="text-right">
+                <span class="text-2xl font-display font-black text-brand-green">${{ d.escrow_amount|floatformat:2 }}</span>
+                <span class="text-xs text-slate-400 block font-semibold">Frozen in Escrow</span>
+              </div>
+            </div>
+
+            <!-- Buyer & Seller Overview -->
+            <div class="grid grid-cols-2 gap-4 text-xs">
+              <div class="p-3 rounded-xl bg-gray-50 dark:bg-dark/50">
+                <span class="text-slate-400 font-bold block mb-1">Buyer (Client)</span>
+                <p class="font-bold text-gray-900 dark:text-white text-sm">{{ d.client.display_name }} ({{ d.client.email }})</p>
+              </div>
+              <div class="p-3 rounded-xl bg-gray-50 dark:bg-dark/50">
+                <span class="text-slate-400 font-bold block mb-1">Seller (Freelancer)</span>
+                <p class="font-bold text-gray-900 dark:text-white text-sm">{{ d.freelancer.display_name }} ({{ d.freelancer.email }})</p>
+              </div>
+            </div>
+
+            <!-- Dispute Statement -->
+            <div class="p-4 rounded-xl bg-red-50/50 dark:bg-red-950/20 text-xs space-y-1">
+              <span class="font-bold text-red-700 dark:text-red-300 uppercase">Reason given by {{ d.dispute_opened_by.display_name }}:</span>
+              <p class="text-red-900 dark:text-red-200 text-sm whitespace-pre-line">{{ d.dispute_reason }}</p>
+            </div>
+
+            <!-- Arbitration Decision Form -->
+            <form action="{% url 'marketplace:admin_resolve_dispute' d.id %}" method="POST" class="p-4 rounded-2xl bg-white dark:bg-dark-card border border-gray-200 dark:border-dark-border space-y-3">
+              {% csrf_token %}
+              <h4 class="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider">Admin Resolution Decision</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 mb-1">Resolution Outcome</label>
+                  <select name="outcome" required class="input-primary text-xs font-bold">
+                    <option value="released_to_seller">Release Escrow to Freelancer (Reject Dispute)</option>
+                    <option value="refunded_to_buyer">Issue Full Refund to Buyer (Uphold Dispute)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 mb-1">Arbitration Notes / Rationale</label>
+                  <input type="text" name="notes" required minlength="10" placeholder="State reason for resolution decision..." class="input-primary text-xs" />
+                </div>
+              </div>
+
+              <div class="flex justify-end pt-2">
+                <button type="submit" onclick="return confirm('Execute this binding dispute arbitration?')" class="btn-primary text-xs font-bold py-2.5 px-6">
+                  Execute Resolution
+                </button>
+              </div>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card p-12 text-center text-slate-400">
+        <i data-lucide="check-circle" class="w-12 h-12 mx-auto mb-3 text-emerald-400"></i>
+        <p class="text-base font-bold text-gray-800 dark:text-gray-200">No active escrow disputes</p>
+        <p class="text-xs mt-1">All orders are progressing normally without arbitration requests.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- TAB 3: FINANCIAL ANALYTICS -->
+  <div id="tab-analytics" class="space-y-6 hidden">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+      <div class="card p-6 border-l-4 border-brand-blue">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Gross Platform Volume</span>
+        <div class="text-3xl font-display font-black text-gray-900 dark:text-white mt-1">${{ total_volume|floatformat:2 }}</div>
+        <p class="text-xs text-slate-400 mt-2">Cumulative value of settled marketplace contracts</p>
+      </div>
+      <div class="card p-6 border-l-4 border-brand-green">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Platform Commission (10%)</span>
+        <div class="text-3xl font-display font-black text-brand-green mt-1">${{ platform_revenue|floatformat:2 }}</div>
+        <p class="text-xs text-slate-400 mt-2">Net platform operating fee collected</p>
+      </div>
+      <div class="card p-6 border-l-4 border-brand-purple">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Seller Payouts (90%)</span>
+        <div class="text-3xl font-display font-black text-brand-purple mt-1">${{ seller_payouts|floatformat:2 }}</div>
+        <p class="text-xs text-slate-400 mt-2">Disbursed directly to freelancer wallets</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: GIGS -->
+  <div id="tab-gigs" class="space-y-4 hidden">
+    <div class="card p-6 overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="border-b border-gray-100 dark:border-dark-border/60 text-slate-400 uppercase font-bold tracking-wider">
+            <th class="py-3 px-3">Title</th>
+            <th class="py-3 px-3">Category</th>
+            <th class="py-3 px-3">Seller</th>
+            <th class="py-3 px-3">Price</th>
+            <th class="py-3 px-3 text-right">Moderation</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-800/60 font-medium">
+          {% for s in services %}
+            <tr class="hover:bg-gray-50/50 dark:hover:bg-dark/40 transition">
+              <td class="py-3 px-3 font-bold text-gray-900 dark:text-white max-w-xs truncate">
+                <a href="{% url 'marketplace:service_detail' s.id %}" target="_blank" class="hover:underline">
+                  {{ s.title }}
+                </a>
+              </td>
+              <td class="py-3 px-3">{{ s.category }}</td>
+              <td class="py-3 px-3">{{ s.freelancer.display_name }}</td>
+              <td class="py-3 px-3 font-bold text-brand-green">${{ s.price|floatformat:0 }}</td>
+              <td class="py-3 px-3 text-right">
+                <form action="{% url 'accounts:admin_delete_service' s.id %}" method="POST" onsubmit="return confirm('Delete this gig as administrator?')" class="inline m-0">
+                  {% csrf_token %}
+                  <button type="submit" class="text-xs font-bold text-red-500 hover:underline">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 5: JOBS -->
+  <div id="tab-jobs" class="space-y-4 hidden">
+    <div class="card p-6 overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="border-b border-gray-100 dark:border-dark-border/60 text-slate-400 uppercase font-bold tracking-wider">
+            <th class="py-3 px-3">Job Posting</th>
+            <th class="py-3 px-3">Category</th>
+            <th class="py-3 px-3">Client</th>
+            <th class="py-3 px-3">Budget</th>
+            <th class="py-3 px-3 text-right">Moderation</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-800/60 font-medium">
+          {% for j in jobs %}
+            <tr class="hover:bg-gray-50/50 dark:hover:bg-dark/40 transition">
+              <td class="py-3 px-3 font-bold text-gray-900 dark:text-white max-w-xs truncate">
+                <a href="{% url 'marketplace:job_detail' j.id %}" target="_blank" class="hover:underline">
+                  {{ j.title }}
+                </a>
+              </td>
+              <td class="py-3 px-3">{{ j.category }}</td>
+              <td class="py-3 px-3">{{ j.client.display_name }}</td>
+              <td class="py-3 px-3 font-bold text-brand-green">${{ j.budget|floatformat:0 }}</td>
+              <td class="py-3 px-3 text-right">
+                <form action="{% url 'accounts:admin_delete_job' j.id %}" method="POST" onsubmit="return confirm('Delete this job as administrator?')" class="inline m-0">
+                  {% csrf_token %}
+                  <button type="submit" class="text-xs font-bold text-red-500 hover:underline">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Ban User Modal -->
+<div id="ban-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="card w-full max-w-md p-6 relative">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-xl font-display font-bold text-red-600">Ban User Account</h3>
+      <button onclick="document.getElementById('ban-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <form id="ban-form" method="POST" class="space-y-4">
+      {% csrf_token %}
+      <p id="ban-user-name" class="text-sm font-bold text-gray-900 dark:text-white"></p>
+      <div>
+        <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Reason for Ban</label>
+        <textarea name="reason" rows="3" required minlength="5" placeholder="Specify terms of service violation..." class="input-primary text-xs"></textarea>
+      </div>
+      <div class="flex justify-end gap-3 pt-3">
+        <button type="button" onclick="document.getElementById('ban-modal').classList.add('hidden')" class="btn-secondary">Cancel</button>
+        <button type="submit" class="btn-primary bg-red-600 hover:bg-red-700">Confirm Ban</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function switchAdminTab(tab) {
+    const tabs = ['users', 'disputes', 'analytics', 'gigs', 'jobs'];
+    tabs.forEach(t => {
+      document.getElementById('tab-' + t).classList.add('hidden');
+      document.getElementById('tab-btn-' + t).classList.remove('border-brand-purple', 'text-brand-purple');
+      document.getElementById('tab-btn-' + t).classList.add('border-transparent', 'text-slate-500');
+    });
+
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+    document.getElementById('tab-btn-' + tab).classList.remove('border-transparent', 'text-slate-500');
+    document.getElementById('tab-btn-' + tab).classList.add('border-brand-purple', 'text-brand-purple');
+  }
+
+  function openBanModal(userId, userName) {
+    document.getElementById('ban-form').action = `/admin-portal/ban/${userId}/`;
+    document.getElementById('ban-user-name').innerText = `Target Account: ${userName}`;
+    document.getElementById('ban-modal').classList.remove('hidden');
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Post a Job - FreelanceHub{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-10">
+  <div class="mb-8">
+    <h1 class="text-3xl font-display font-extrabold text-gray-900 dark:text-white tracking-tight">
+      Post a New Job
+    </h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+      Describe your project and receive competitive proposals from expert freelancers.
+    </p>
+  </div>
+
+  <div class="card p-8 border border-gray-200/60 dark:border-dark-border/80 shadow-3d-lg">
+    <form action="{% url 'marketplace:create_job' %}" method="POST" class="space-y-6">
+      {% csrf_token %}
+
+      <!-- Job Title -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+          Job Title
+        </label>
+        <input 
+          type="text" 
+          id="job-title-input"
+          name="title" 
+          required 
+          placeholder="e.g. Full-Stack Developer needed for SaaS Web App" 
+          class="input-primary text-base font-semibold"
+        />
+        <p class="text-xs text-slate-400 mt-1">A specific title attracts more relevant talent.</p>
+      </div>
+
+      <!-- Category & Delivery Time -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+            Project Category
+          </label>
+          <select id="job-category-input" name="category" required class="input-primary font-semibold">
+            <option value="Programming & Tech">Programming & Tech</option>
+            <option value="Graphics & Design">Graphics & Design</option>
+            <option value="Video & Animation">Video & Animation</option>
+            <option value="Writing & Translation">Writing & Translation</option>
+            <option value="Music & Audio">Music & Audio</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+            Expected Timeline
+          </label>
+          <select id="job-timeline-input" name="deliveryTime" required class="input-primary font-semibold">
+            <option value="3 Days">3 Days (Urgent)</option>
+            <option value="7 Days" selected>7 Days (1 Week)</option>
+            <option value="14 Days">14 Days (2 Weeks)</option>
+            <option value="30 Days">30 Days (1 Month)</option>
+            <option value="Flexible">Flexible Timeline</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Budget & Skills -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+            Estimated Budget (USD $)
+          </label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-2.5 font-bold text-gray-400">$</span>
+            <input 
+              type="number" 
+              id="job-budget-input"
+              name="budget" 
+              step="any" 
+              min="10" 
+              required 
+              placeholder="300" 
+              class="input-primary pl-8 text-base font-bold"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+            Required Skills (comma-separated)
+          </label>
+          <input 
+            type="text" 
+            id="job-skills-input"
+            name="skills" 
+            placeholder="Python, Django, React, PostgreSQL" 
+            class="input-primary"
+          />
+          <p class="text-xs text-slate-400 mt-1">We automatically notify freelancers with these skills!</p>
+        </div>
+      </div>
+
+      <!-- Description Area with AI Generator -->
+      <div>
+        <div class="flex justify-between items-center mb-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">
+            Project Description
+          </label>
+          <button 
+            type="button" 
+            onclick="generateAiDescription()" 
+            id="ai-desc-btn" 
+            class="text-xs font-bold text-brand-purple hover:underline flex items-center gap-1.5 bg-purple-50 dark:bg-purple-950/30 px-3 py-1 rounded-lg border border-purple-200 dark:border-purple-900/50"
+          >
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-purple"></i> Auto-Generate with AI
+          </button>
+        </div>
+        <textarea 
+          id="job-description-area"
+          name="description" 
+          rows="8" 
+          required 
+          placeholder="Outline your project scope, goals, technical requirements, and any specific deliverables..." 
+          class="input-primary text-sm leading-relaxed"
+        ></textarea>
+      </div>
+
+      <div class="flex justify-end gap-4 pt-6 border-t border-gray-100 dark:border-dark-border">
+        <a href="{% url 'marketplace:jobs_listing' %}" class="btn-secondary py-3 px-6">Cancel</a>
+        <button type="submit" class="btn-success py-3 px-8 text-base font-bold shadow-lg">Publish Job</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  async function generateAiDescription() {
+    const title = document.getElementById('job-title-input').value.trim();
+    if (!title) {
+      showToast('Please enter a Job Title first so AI can generate the scope!', 'info');
+      return;
+    }
+
+    const category = document.getElementById('job-category-input').value;
+    const timeline = document.getElementById('job-timeline-input').value;
+    const budget = document.getElementById('job-budget-input').value;
+    const skills = document.getElementById('job-skills-input').value.split(',').map(s => s.trim()).filter(Boolean);
+
+    const btn = document.getElementById('ai-desc-btn');
+    const area = document.getElementById('job-description-area');
+    btn.disabled = true;
+    btn.innerHTML = `<i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> Writing Description...`;
+    lucide.createIcons();
+
+    try {
+      const res = await fetch("{% url 'marketplace:ai_generate_description' %}", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+          title,
+          category,
+          skills,
+          budget,
+          deliveryTime: timeline
+        })
+      });
+      const data = await res.json();
+      if (data.description) {
+        area.value = data.description;
+        showToast('AI Description generated successfully!');
+      }
+    } catch (e) {
+      showToast('Failed to auto-generate description', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-purple"></i> Auto-Generate with AI`;
+      lucide.createIcons();
+    }
+  }
+</script>
+{% endblock %}

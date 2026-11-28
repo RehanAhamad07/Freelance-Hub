@@ -1,0 +1,388 @@
+{% extends 'base.html' %}
+{% load static currency_tags %}
+
+{% block title %}{{ profile_user.display_name }} - FreelanceHub Profile{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  
+  <!-- Profile Header Banner -->
+  <div class="relative rounded-3xl overflow-hidden bg-gradient-to-r from-brand-blue via-brand-indigo to-brand-purple p-8 text-white shadow-3d-lg mb-8">
+    <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+    
+    <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
+        <!-- Avatar -->
+        <div class="relative">
+          {% if profile_user.profile_picture %}
+            <img src="{{ profile_user.profile_picture }}" alt="{{ profile_user.display_name }}" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover ring-4 ring-white/30 shadow-2xl" />
+          {% else %}
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center font-display font-extrabold text-white text-3xl sm:text-4xl ring-4 ring-white/30 shadow-2xl">
+              {{ profile_user.display_name|slice:":1"|upper }}
+            </div>
+          {% endif %}
+          
+          {% if profile_user.is_top_rated %}
+            <div class="absolute -bottom-1 -right-1 bg-amber-400 text-amber-950 p-1.5 rounded-full shadow-lg" title="Top Rated Talent">
+              <i data-lucide="award" class="w-4 h-4"></i>
+            </div>
+          {% endif %}
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+            <h1 class="text-2xl sm:text-3xl font-display font-extrabold">{{ profile_user.display_name }}</h1>
+            {% if profile_user.verification_status == 'verified' %}
+              <span class="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-xs px-2.5 py-0.5 rounded-full font-bold">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Verified
+              </span>
+            {% endif %}
+          </div>
+          
+          <p class="text-indigo-100 text-sm font-medium mb-3">
+            @{{ profile_user.username }} 
+            {% if profile_user.country %}• {{ profile_user.country }}{% endif %}
+          </p>
+
+          <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+            {% for r in profile_user.roles %}
+              <span class="bg-white/15 backdrop-blur-md border border-white/20 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-lg">
+                {{ r }}
+              </span>
+            {% endfor %}
+            <span class="bg-white/15 backdrop-blur-md border border-white/20 text-xs font-bold px-3 py-1 rounded-lg flex items-center gap-1">
+              <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-300 text-amber-300"></i>
+              {{ profile_user.rating|default:"5.0" }} ({{ profile_user.completed_jobs }} completed)
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap gap-3 w-full md:w-auto justify-center sm:justify-start">
+        {% if is_owner %}
+          <button onclick="document.getElementById('edit-profile-modal').classList.remove('hidden')" class="btn-secondary text-sm font-bold bg-white/90 text-gray-900 hover:bg-white">
+            <i data-lucide="edit-2" class="w-4 h-4"></i> Edit Profile
+          </button>
+          {% if profile_user.verification_status != 'verified' %}
+            <button onclick="document.getElementById('verification-modal').classList.remove('hidden')" class="btn-success text-sm font-bold">
+              <i data-lucide="shield-check" class="w-4 h-4"></i> Get Verified
+            </button>
+          {% endif %}
+        {% else %}
+          <form action="{% url 'chat:start_conversation' %}" method="POST" class="m-0">
+            {% csrf_token %}
+            <input type="hidden" name="receiver_id" value="{{ profile_user.id }}">
+            <button type="submit" class="btn-success text-sm font-bold px-6 py-2.5">
+              <i data-lucide="message-square" class="w-4 h-4"></i> Send Message
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Left Sidebar: About & Details -->
+    <div class="space-y-6">
+      <!-- Bio & Contact Card -->
+      <div class="card p-6">
+        <h3 class="text-lg font-display font-bold text-gray-900 dark:text-white mb-4">About</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+          {{ profile_user.bio|default:"No bio provided yet."|linebreaksbr }}
+        </p>
+
+        <div class="space-y-3 pt-4 border-t border-gray-100 dark:border-dark-border/60 text-sm">
+          {% if profile_user.phone %}
+            <div class="flex items-center gap-3 text-slate-600 dark:text-slate-300">
+              <i data-lucide="phone" class="w-4 h-4 text-brand-blue"></i>
+              <span>{{ profile_user.phone }}</span>
+            </div>
+          {% endif %}
+          <div class="flex items-center gap-3 text-slate-600 dark:text-slate-300">
+            <i data-lucide="mail" class="w-4 h-4 text-brand-blue"></i>
+            <span>{{ profile_user.email }}</span>
+          </div>
+          {% if profile_user.country %}
+            <div class="flex items-center gap-3 text-slate-600 dark:text-slate-300">
+              <i data-lucide="map-pin" class="w-4 h-4 text-brand-blue"></i>
+              <span>{{ profile_user.country }}</span>
+            </div>
+          {% endif %}
+          <div class="flex items-center gap-3 text-slate-600 dark:text-slate-300">
+            <i data-lucide="calendar" class="w-4 h-4 text-brand-blue"></i>
+            <span>Member since {{ profile_user.date_joined|date:"M Y" }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Skills Card -->
+      <div class="card p-6">
+        <h3 class="text-lg font-display font-bold text-gray-900 dark:text-white mb-4">Skills</h3>
+        {% if profile_user.skills %}
+          <div class="flex flex-wrap gap-2">
+            {% for s in profile_user.skills %}
+              <span class="badge badge-blue text-xs font-semibold">
+                {{ s }}
+              </span>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-sm text-slate-400">No skills specified.</p>
+        {% endif %}
+      </div>
+
+      <!-- Education & Languages Card -->
+      <div class="card p-6">
+        <h3 class="text-lg font-display font-bold text-gray-900 dark:text-white mb-4">Education & Languages</h3>
+        
+        <div class="mb-4">
+          <h4 class="text-xs font-bold uppercase text-slate-400 tracking-wider mb-2">Education</h4>
+          {% if profile_user.education %}
+            <ul class="space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              {% for edu in profile_user.education %}
+                <li class="flex items-start gap-2">
+                  <i data-lucide="graduation-cap" class="w-4 h-4 text-brand-indigo mt-0.5 shrink-0"></i>
+                  <span>{{ edu }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-xs text-slate-400">None listed</p>
+          {% endif %}
+        </div>
+
+        <div class="pt-4 border-t border-gray-100 dark:border-dark-border/60">
+          <h4 class="text-xs font-bold uppercase text-slate-400 tracking-wider mb-2">Languages</h4>
+          {% if profile_user.languages %}
+            <ul class="space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              {% for lang in profile_user.languages %}
+                <li class="flex items-center gap-2">
+                  <i data-lucide="globe" class="w-4 h-4 text-brand-purple shrink-0"></i>
+                  <span>{{ lang }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-xs text-slate-400">None listed</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Referral Badge Card if Owner -->
+      {% if is_owner and profile_user.referral_code %}
+        <div class="card p-6 bg-gradient-to-br from-indigo-50/60 to-purple-50/60 dark:from-indigo-950/20 dark:to-purple-950/20 border-indigo-100 dark:border-indigo-900/40">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-9 h-9 bg-brand-indigo text-white rounded-xl flex items-center justify-center">
+              <i data-lucide="gift" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-gray-900 dark:text-white font-display">Referral Program</h4>
+              <p class="text-xs text-slate-500">Earn 2% bonus on all referred sales</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 mt-3 bg-white dark:bg-dark p-2 rounded-xl border border-gray-200 dark:border-dark-border">
+            <input type="text" readonly value="{{ profile_user.referral_code }}" class="bg-transparent text-sm font-extrabold text-brand-indigo w-full outline-none" id="ref-input" />
+            <button onclick="navigator.clipboard.writeText(document.getElementById('ref-input').value); showToast('Referral code copied!')" class="btn-secondary text-xs py-1 px-3">
+              Copy
+            </button>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Right Side: Services / Gigs & Portfolio -->
+    <div class="lg:col-span-2 space-y-8">
+      
+      <!-- Portfolio Section -->
+      <div class="card p-6">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-xl font-display font-bold text-gray-900 dark:text-white">Portfolio</h3>
+          {% if is_owner %}
+            <button onclick="document.getElementById('portfolio-modal').classList.remove('hidden')" class="btn-secondary text-xs font-bold py-1.5 px-3">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Project
+            </button>
+          {% endif %}
+        </div>
+
+        {% if profile_user.portfolio_items %}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {% for item in profile_user.portfolio_items %}
+              <div class="p-4 rounded-xl border border-gray-100 dark:border-dark-border/60 bg-gray-50/50 dark:bg-dark/40 hover-3d">
+                <h4 class="font-bold text-gray-900 dark:text-white text-base mb-1">{{ item.title }}</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">{{ item.description }}</p>
+                {% if item.link %}
+                  <a href="{{ item.link }}" target="_blank" rel="noreferrer" class="text-xs font-bold text-brand-blue hover:underline inline-flex items-center gap-1">
+                    <span>View Project</span> <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                  </a>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="p-8 text-center text-slate-400 text-sm">
+            No portfolio projects added yet.
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Services Offered Section -->
+      <div class="card p-6">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-xl font-display font-bold text-gray-900 dark:text-white">Services Offered</h3>
+          {% if is_owner %}
+            <a href="{% url 'marketplace:create_service' %}" class="btn-success text-xs font-bold py-1.5 px-3">
+              <i data-lucide="plus" class="w-4 h-4"></i> Post New Gig
+            </a>
+          {% endif %}
+        </div>
+
+        {% if user_services %}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {% for service in user_services %}
+              <div class="card overflow-hidden border border-gray-100 dark:border-dark-border/60 hover-3d flex flex-col justify-between">
+                <div>
+                  <div class="relative h-44 overflow-hidden">
+                    <img src="{{ service.image }}" alt="{{ service.title }}" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
+                    <span class="absolute top-3 left-3 bg-white/90 dark:bg-dark-card/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-xs font-bold text-gray-900 dark:text-white shadow-sm">
+                      {{ service.category }}
+                    </span>
+                  </div>
+                  <div class="p-5">
+                    <h4 class="font-bold text-base text-gray-900 dark:text-white line-clamp-2 mb-2">
+                      <a href="{% url 'marketplace:service_detail' service.id %}" class="hover:text-brand-blue transition">
+                        {{ service.title }}
+                      </a>
+                    </h4>
+                    <div class="flex items-center gap-2 text-xs text-slate-500 mb-4">
+                      <span class="flex items-center gap-1 text-amber-500 font-bold">
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i> {{ service.rating|default:"5.0" }}
+                      </span>
+                      <span>({{ service.reviews_count }} reviews)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="px-5 py-3 border-t border-gray-100 dark:border-dark-border/60 flex items-center justify-between bg-gray-50/50 dark:bg-dark/40">
+                  <span class="text-xs text-slate-400 font-medium">Starting at</span>
+                  <span class="text-base font-extrabold text-brand-green">
+                    {% format_price service.price service.currency %}
+                  </span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="p-8 text-center text-slate-400 text-sm">
+            No active gigs published yet.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Profile Modal -->
+{% if is_owner %}
+<div id="edit-profile-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="card w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 relative">
+    <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-100 dark:border-dark-border">
+      <h3 class="text-xl font-display font-bold text-gray-900 dark:text-white">Edit Profile</h3>
+      <button onclick="document.getElementById('edit-profile-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <form action="{% url 'accounts:update_profile' %}" method="POST" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Profile Picture URL</label>
+        <input type="text" name="profile_picture" value="{{ profile_user.profile_picture }}" class="input-primary" placeholder="https://..." />
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Bio</label>
+        <textarea name="bio" rows="4" class="input-primary">{{ profile_user.bio }}</textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Phone</label>
+          <input type="text" name="phone" value="{{ profile_user.phone }}" class="input-primary" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Country</label>
+          <input type="text" name="country" value="{{ profile_user.country }}" class="input-primary" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Skills (comma-separated)</label>
+        <input type="text" name="skills" value="{{ profile_user.skills|join:', ' }}" class="input-primary" placeholder="Python, Django, React" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Education (comma-separated)</label>
+        <input type="text" name="education" value="{{ profile_user.education|join:', ' }}" class="input-primary" placeholder="B.S. Computer Science" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Languages (comma-separated)</label>
+        <input type="text" name="languages" value="{{ profile_user.languages|join:', ' }}" class="input-primary" placeholder="English (Native), Spanish (Fluent)" />
+      </div>
+
+      <div class="flex justify-end gap-3 pt-4 border-t border-gray-100 dark:border-dark-border">
+        <button type="button" onclick="document.getElementById('edit-profile-modal').classList.add('hidden')" class="btn-secondary">Cancel</button>
+        <button type="submit" class="btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Verification Request Modal -->
+<div id="verification-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="card w-full max-w-md p-6 relative">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-xl font-display font-bold text-gray-900 dark:text-white">Get Verified</h3>
+      <button onclick="document.getElementById('verification-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <p class="text-sm text-slate-500 mb-4">Provide a link to your public portfolio, GitHub, LinkedIn, or identity documentation for admin verification badge.</p>
+    
+    <form action="{% url 'accounts:request_verification' %}" method="POST" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Portfolio or ID URL</label>
+        <input type="url" name="documentUrl" required class="input-primary" placeholder="https://linkedin.com/in/..." />
+      </div>
+      <button type="submit" class="w-full btn-success py-3">Submit for Review</button>
+    </form>
+  </div>
+</div>
+
+<!-- Add Portfolio Item Modal -->
+<div id="portfolio-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="card w-full max-w-md p-6 relative">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-xl font-display font-bold text-gray-900 dark:text-white">Add Portfolio Project</h3>
+      <button onclick="document.getElementById('portfolio-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <form action="{% url 'accounts:add_portfolio_item' %}" method="POST" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Project Title</label>
+        <input type="text" name="title" required class="input-primary" placeholder="e.g. NextGen Web App" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Live URL or Repository</label>
+        <input type="url" name="link" required class="input-primary" placeholder="https://..." />
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Short Description</label>
+        <textarea name="description" rows="3" class="input-primary" placeholder="Explain the project outcome and tools used..."></textarea>
+      </div>
+      <button type="submit" class="w-full btn-primary py-3">Add to Portfolio</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

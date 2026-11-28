@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% load static currency_tags %}
+
+{% block title %}Explore Services - FreelanceHub Marketplace{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50/50 dark:bg-dark">
+  
+  <!-- Hero Section with Search -->
+  <div class="bg-white dark:bg-dark-card border-b border-gray-200/60 dark:border-dark-border/60">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="p-2.5 bg-pink-500 text-white rounded-xl shadow-md">
+          <i data-lucide="zap" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-3xl font-display font-extrabold text-gray-900 dark:text-white tracking-tight">
+            Explore Services
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Find verified freelancers across programming, design, writing, audio, and video.</p>
+        </div>
+      </div>
+      
+      <!-- Top Search Form -->
+      <form action="{% url 'marketplace:services_listing' %}" method="GET" class="flex gap-3">
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+        {% if min_price %}<input type="hidden" name="minPrice" value="{{ min_price }}">{% endif %}
+        {% if max_price %}<input type="hidden" name="maxPrice" value="{{ max_price }}">{% endif %}
+        {% if min_rating %}<input type="hidden" name="minRating" value="{{ min_rating }}">{% endif %}
+
+        <div class="flex-1 relative">
+          <i data-lucide="search" class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+          <input
+            type="text"
+            name="search"
+            placeholder="Search services by keyword, skill, or freelancer name..."
+            value="{{ search }}"
+            class="w-full bg-gray-100 dark:bg-dark text-gray-900 dark:text-white rounded-xl pl-11 pr-4 py-3 outline-none border-2 border-transparent focus:border-brand-blue text-sm font-medium transition"
+          />
+        </div>
+        <button type="submit" class="btn-primary py-3 px-6 rounded-xl font-bold whitespace-nowrap">
+          Search
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      
+      <!-- Filters Sidebar -->
+      <div class="space-y-6">
+        <div class="card p-6">
+          <div class="flex justify-between items-center mb-4 pb-2 border-b border-gray-100 dark:border-dark-border">
+            <h3 class="font-display font-bold text-gray-900 dark:text-white text-base flex items-center gap-2">
+              <i data-lucide="filter" class="w-4 h-4 text-brand-blue"></i> Filter Services
+            </h3>
+            <a href="{% url 'marketplace:services_listing' %}" class="text-xs text-brand-blue font-bold hover:underline">
+              Reset
+            </a>
+          </div>
+
+          <form action="{% url 'marketplace:services_listing' %}" method="GET" class="space-y-6">
+            {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+
+            <!-- Category Filter -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Category</label>
+              <div class="space-y-1.5">
+                <a href="?{% if search %}search={{ search }}&{% endif %}" class="block px-3 py-1.5 rounded-lg text-xs font-bold transition {% if not selected_category %}bg-brand-blue text-white{% else %}text-slate-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-dark-border/40{% endif %}">
+                  All Categories
+                </a>
+                {% for cat in categories %}
+                  <a href="?category={{ cat|urlencode }}{% if search %}&search={{ search }}{% endif %}{% if min_price %}&minPrice={{ min_price }}{% endif %}{% if max_price %}&maxPrice={{ max_price }}{% endif %}" class="block px-3 py-1.5 rounded-lg text-xs font-bold transition {% if selected_category == cat %}bg-brand-blue text-white{% else %}text-slate-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-dark-border/40{% endif %}">
+                    {{ cat }}
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- Price Range Filter -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Budget Range ($)</label>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="number" name="minPrice" placeholder="Min $" value="{{ min_price }}" class="input-primary text-xs py-2" />
+                <input type="number" name="maxPrice" placeholder="Max $" value="{{ max_price }}" class="input-primary text-xs py-2" />
+              </div>
+            </div>
+
+            <!-- Minimum Rating Filter -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Minimum Rating</label>
+              <select name="minRating" class="input-primary text-xs py-2">
+                <option value="">Any Rating</option>
+                <option value="4.5" {% if min_rating == '4.5' %}selected{% endif %}>4.5★ and above</option>
+                <option value="4.0" {% if min_rating == '4.0' %}selected{% endif %}>4.0★ and above</option>
+                <option value="3.5" {% if min_rating == '3.5' %}selected{% endif %}>3.5★ and above</option>
+              </select>
+            </div>
+
+            <button type="submit" class="w-full btn-secondary text-xs font-bold py-2.5">
+              Apply Filters
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Services Grid -->
+      <div class="lg:col-span-3 space-y-6">
+        
+        <div class="flex justify-between items-center text-xs text-slate-400 font-bold">
+          <span>Showing {{ services.count }} service{{ services.count|pluralize }}</span>
+          {% if selected_category %}
+            <span class="badge badge-blue">{{ selected_category }}</span>
+          {% endif %}
+        </div>
+
+        {% if services %}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for s in services %}
+              <div class="card overflow-hidden hover-3d flex flex-col justify-between border border-gray-200/70 dark:border-dark-border/80">
+                <div>
+                  <div class="relative h-44 overflow-hidden">
+                    <img src="{{ s.image }}" alt="{{ s.title }}" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=800';" />
+                    <span class="absolute top-3 left-3 bg-white/90 dark:bg-dark-card/90 backdrop-blur-md px-2.5 py-0.5 rounded-lg text-[11px] font-bold text-gray-900 dark:text-white shadow-sm">
+                      {{ s.category }}
+                    </span>
+
+                    {% if user.is_authenticated %}
+                      <form action="{% url 'accounts:toggle_save_service' s.id %}" method="POST" class="absolute top-3 right-3 m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="p-1.5 rounded-full bg-white/90 dark:bg-dark-card/90 {% if s.id in saved_services_ids %}text-pink-500{% else %}text-gray-400 hover:text-pink-500{% endif %} shadow hover:scale-110 transition">
+                          <i data-lucide="heart" class="w-4 h-4 {% if s.id in saved_services_ids %}fill-current{% endif %}"></i>
+                        </button>
+                      </form>
+                    {% endif %}
+                  </div>
+
+                  <div class="p-5">
+                    <!-- Freelancer info snippet -->
+                    <div class="flex items-center gap-2 mb-3">
+                      {% if s.freelancer.profile_picture %}
+                        <img src="{{ s.freelancer.profile_picture }}" alt="{{ s.freelancer.display_name }}" class="w-6 h-6 rounded-full object-cover" />
+                      {% else %}
+                        <div class="w-6 h-6 rounded-full bg-brand-green/20 text-brand-green font-bold text-[10px] flex items-center justify-center">
+                          {{ s.freelancer.display_name|slice:":1" }}
+                        </div>
+                      {% endif %}
+                      <a href="{% url 'accounts:profile' s.freelancer.id %}" class="text-xs font-bold text-gray-700 dark:text-gray-300 hover:underline truncate">
+                        {{ s.freelancer.display_name }}
+                      </a>
+                    </div>
+
+                    <h3 class="font-bold text-sm text-gray-900 dark:text-white line-clamp-2 mb-2 leading-snug">
+                      <a href="{% url 'marketplace:service_detail' s.id %}" class="hover:text-brand-blue transition">
+                        {{ s.title }}
+                      </a>
+                    </h3>
+
+                    <div class="flex items-center gap-1.5 text-xs text-slate-500 mb-2">
+                      <span class="flex items-center text-amber-500 font-bold">
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i> {{ s.rating|default:"5.0" }}
+                      </span>
+                      <span>({{ s.reviews_count }})</span>
+                      <span class="mx-1">•</span>
+                      <span>{{ s.delivery_time }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="px-5 py-3 border-t border-gray-100 dark:border-dark-border flex items-center justify-between bg-gray-50/50 dark:bg-dark/40">
+                  <span class="text-xs text-slate-400 font-medium">Starting at</span>
+                  <span class="text-base font-extrabold text-brand-green">
+                    {% format_price s.price s.currency %}
+                  </span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="card p-16 text-center text-slate-400">
+            <i data-lucide="search" class="w-12 h-12 mx-auto mb-3 text-slate-300"></i>
+            <h3 class="text-lg font-bold text-gray-800 dark:text-gray-200">No services match your filters</h3>
+            <p class="text-xs mt-1 mb-4">Try clearing some filter constraints or searching for another keyword.</p>
+            <a href="{% url 'marketplace:services_listing' %}" class="btn-primary text-xs">Reset All Filters</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% load static currency_tags %}
+
+{% block title %}Explore Jobs - FreelanceHub Marketplace{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50/50 dark:bg-dark">
+  
+  <!-- Hero Section with Search -->
+  <div class="bg-white dark:bg-dark-card border-b border-gray-200/60 dark:border-dark-border/60">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 bg-brand-purple text-white rounded-xl shadow-md">
+            <i data-lucide="briefcase" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h1 class="text-3xl font-display font-extrabold text-gray-900 dark:text-white tracking-tight">
+              Explore Projects & Jobs
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Bid on verified client opportunities and build your freelance career.</p>
+          </div>
+        </div>
+
+        {% if user.is_authenticated %}
+          <a href="{% url 'marketplace:create_job' %}" class="btn-success text-xs font-bold py-2.5 px-4 shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i> Post a Job
+          </a>
+        {% endif %}
+      </div>
+      
+      <!-- Search Form -->
+      <form action="{% url 'marketplace:jobs_listing' %}" method="GET" class="flex gap-3">
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+        {% if min_budget %}<input type="hidden" name="minBudget" value="{{ min_budget }}">{% endif %}
+        {% if max_budget %}<input type="hidden" name="maxBudget" value="{{ max_budget }}">{% endif %}
+        {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+
+        <div class="flex-1 relative">
+          <i data-lucide="search" class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+          <input
+            type="text"
+            name="search"
+            placeholder="Search projects by title, requirement, or technology..."
+            value="{{ search }}"
+            class="w-full bg-gray-100 dark:bg-dark text-gray-900 dark:text-white rounded-xl pl-11 pr-4 py-3 outline-none border-2 border-transparent focus:border-brand-purple text-sm font-medium transition"
+          />
+        </div>
+        <button type="submit" class="btn-primary py-3 px-6 rounded-xl font-bold whitespace-nowrap">
+          Search
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      
+      <!-- Filters Sidebar -->
+      <div class="space-y-6">
+        <div class="card p-6">
+          <div class="flex justify-between items-center mb-4 pb-2 border-b border-gray-100 dark:border-dark-border">
+            <h3 class="font-display font-bold text-gray-900 dark:text-white text-base flex items-center gap-2">
+              <i data-lucide="filter" class="w-4 h-4 text-brand-purple"></i> Filter Jobs
+            </h3>
+            <a href="{% url 'marketplace:jobs_listing' %}" class="text-xs text-brand-purple font-bold hover:underline">
+              Reset
+            </a>
+          </div>
+
+          <form action="{% url 'marketplace:jobs_listing' %}" method="GET" class="space-y-6">
+            {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+
+            <!-- Category Filter -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Category</label>
+              <div class="space-y-1.5">
+                <a href="?{% if search %}search={{ search }}&{% endif %}" class="block px-3 py-1.5 rounded-lg text-xs font-bold transition {% if not selected_category %}bg-brand-purple text-white{% else %}text-slate-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-dark-border/40{% endif %}">
+                  All Categories
+                </a>
+                {% for cat in categories %}
+                  <a href="?category={{ cat|urlencode }}{% if search %}&search={{ search }}{% endif %}{% if min_budget %}&minBudget={{ min_budget }}{% endif %}{% if max_budget %}&maxBudget={{ max_budget }}{% endif %}" class="block px-3 py-1.5 rounded-lg text-xs font-bold transition {% if selected_category == cat %}bg-brand-purple text-white{% else %}text-slate-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-dark-border/40{% endif %}">
+                    {{ cat }}
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- Budget Range Filter -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Budget Range ($)</label>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="number" name="minBudget" placeholder="Min $" value="{{ min_budget }}" class="input-primary text-xs py-2" />
+                <input type="number" name="maxBudget" placeholder="Max $" value="{{ max_budget }}" class="input-primary text-xs py-2" />
+              </div>
+            </div>
+
+            <!-- Status Filter -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Job Status</label>
+              <select name="status" class="input-primary text-xs py-2 font-semibold">
+                <option value="open" {% if status == 'open' %}selected{% endif %}>Open for Proposals</option>
+                <option value="all" {% if status == 'all' %}selected{% endif %}>All Postings</option>
+                <option value="in_progress" {% if status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                <option value="closed" {% if status == 'closed' %}selected{% endif %}>Closed</option>
+              </select>
+            </div>
+
+            <button type="submit" class="w-full btn-secondary text-xs font-bold py-2.5">
+              Apply Filters
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Jobs List -->
+      <div class="lg:col-span-3 space-y-6">
+        
+        <div class="flex justify-between items-center text-xs text-slate-400 font-bold">
+          <span>Showing {{ jobs.count }} project{{ jobs.count|pluralize }}</span>
+          {% if selected_category %}
+            <span class="badge badge-purple">{{ selected_category }}</span>
+          {% endif %}
+        </div>
+
+        {% if jobs %}
+          <div class="space-y-4">
+            {% for job in jobs %}
+              <div class="card p-6 border border-gray-200/70 dark:border-dark-border/80 hover-3d flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                
+                <div class="flex-1 space-y-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="badge badge-purple text-[10px] font-bold">{{ job.category }}</span>
+                    <span class="badge {% if job.status == 'open' %}badge-green{% else %}badge-blue{% endif %} text-[10px] font-bold uppercase">
+                      {{ job.status }}
+                    </span>
+                    <span class="text-xs text-slate-400">
+                      Posted by {{ job.client.display_name }} • {{ job.created_at|timesince }} ago
+                    </span>
+                  </div>
+
+                  <h3 class="text-xl font-display font-bold text-gray-900 dark:text-white leading-snug">
+                    <a href="{% url 'marketplace:job_detail' job.id %}" class="hover:text-brand-blue transition">
+                      {{ job.title }}
+                    </a>
+                  </h3>
+
+                  <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                    {{ job.description }}
+                  </p>
+
+                  {% if job.skills %}
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                      {% for s in job.skills %}
+                        <span class="badge badge-blue text-[10px] font-semibold">{{ s }}</span>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+
+                  <div class="flex items-center gap-4 pt-2 text-xs text-slate-400 font-semibold">
+                    <span class="flex items-center gap-1">
+                      <i data-lucide="clock" class="w-3.5 h-3.5 text-brand-blue"></i> {{ job.delivery_time }}
+                    </span>
+                    <span class="flex items-center gap-1">
+                      <i data-lucide="users" class="w-3.5 h-3.5 text-brand-purple"></i> {{ job.proposals_count }} proposals
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Budget & Action -->
+                <div class="flex flex-row md:flex-col items-center md:items-end justify-between w-full md:w-auto gap-4 pt-4 md:pt-0 border-t md:border-t-0 border-gray-100 dark:border-dark-border">
+                  <div class="text-left md:text-right">
+                    <span class="text-xs text-slate-400 font-bold block uppercase tracking-wider">Budget</span>
+                    <span class="text-2xl font-display font-extrabold text-brand-green block mt-0.5">
+                      {% format_price job.budget job.currency %}
+                    </span>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    {% if user.is_authenticated %}
+                      <form action="{% url 'accounts:toggle_save_job' job.id %}" method="POST" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="p-2.5 rounded-xl border border-gray-200 dark:border-dark-border {% if job.id in saved_jobs_ids %}text-pink-500 bg-pink-50 dark:bg-pink-950/20{% else %}text-slate-400 hover:text-pink-500{% endif %} hover:scale-105 transition">
+                          <i data-lucide="heart" class="w-4 h-4 {% if job.id in saved_jobs_ids %}fill-current{% endif %}"></i>
+                        </button>
+                      </form>
+                    {% endif %}
+
+                    <a href="{% url 'marketplace:job_detail' job.id %}" class="btn-primary text-xs font-bold py-2.5 px-5 whitespace-nowrap">
+                      View Project
+                    </a>
+                  </div>
+                </div>
+
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="card p-16 text-center text-slate-400">
+            <i data-lucide="briefcase" class="w-12 h-12 mx-auto mb-3 text-slate-300"></i>
+            <h3 class="text-lg font-bold text-gray-800 dark:text-gray-200">No jobs match your search filters</h3>
+            <p class="text-xs mt-1 mb-4">Try clearing filters or check back later for new client postings.</p>
+            <a href="{% url 'marketplace:jobs_listing' %}" class="btn-primary text-xs">Reset All Filters</a>
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+<footer class="bg-slate-950 text-slate-400 py-12 border-t border-slate-900 mt-auto">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
+      <div>
+        <h4 class="text-white font-bold font-display text-base mb-4">Categories</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="{% url 'marketplace:services_listing' %}?category=Programming%20%26%20Tech" class="hover:text-white transition">Programming & Tech</a></li>
+          <li><a href="{% url 'marketplace:services_listing' %}?category=Graphics%20%26%20Design" class="hover:text-white transition">Graphics & Design</a></li>
+          <li><a href="{% url 'marketplace:services_listing' %}?category=Video%20%26%20Animation" class="hover:text-white transition">Video & Animation</a></li>
+          <li><a href="{% url 'marketplace:services_listing' %}?category=Writing%20%26%20Translation" class="hover:text-white transition">Writing & Translation</a></li>
+          <li><a href="{% url 'marketplace:services_listing' %}?category=Music%20%26%20Audio" class="hover:text-white transition">Music & Audio</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-bold font-display text-base mb-4">About</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#" class="hover:text-white transition">Careers</a></li>
+          <li><a href="#" class="hover:text-white transition">Press & News</a></li>
+          <li><a href="#" class="hover:text-white transition">Partnerships</a></li>
+          <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+          <li><a href="#" class="hover:text-white transition">Terms of Service</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-bold font-display text-base mb-4">Support</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#" class="hover:text-white transition">Help & Support</a></li>
+          <li><a href="#" class="hover:text-white transition">Trust & Safety</a></li>
+          <li><a href="{% url 'marketplace:jobs_listing' %}" class="hover:text-white transition">Selling on FreelanceHub</a></li>
+          <li><a href="{% url 'marketplace:services_listing' %}" class="hover:text-white transition">Buying on FreelanceHub</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-bold font-display text-base mb-4">Community</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#" class="hover:text-white transition">Customer Success Stories</a></li>
+          <li><a href="#" class="hover:text-white transition">Community Hub</a></li>
+          <li><a href="#" class="hover:text-white transition">Forum</a></li>
+          <li><a href="#" class="hover:text-white transition">Events</a></li>
+          <li><a href="#" class="hover:text-white transition">Affiliates</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pt-8 border-t border-slate-900 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="text-xl font-display font-extrabold text-white">freelance<span class="text-brand-green">hub.</span></span>
+        <span class="text-slate-500">© 2026 FreelanceHub International Ltd. All rights reserved.</span>
+      </div>
+      <div class="flex items-center space-x-6 text-slate-500">
+        <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> Escrow Protected</span>
+        <span class="flex items-center gap-1.5"><i data-lucide="globe" class="w-4 h-4 text-brand-blue"></i> Global Platform</span>
+      </div>
+    </div>
+  </div>
+</footer>

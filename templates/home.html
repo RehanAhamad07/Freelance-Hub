@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}FreelanceHub - The World's Work Marketplace{% endblock %}
+
+{% block content %}
+<div class="w-full">
+  <!-- Hero Section -->
+  <section class="relative w-full overflow-hidden bg-gradient-to-br from-[#060a12] via-[#0c1222] to-[#070b14] text-white">
+    <!-- Glow backgrounds -->
+    <div class="absolute top-0 right-0 w-96 h-96 bg-brand-blue/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 animate-pulse"></div>
+    <div class="absolute bottom-0 left-0 w-96 h-96 bg-brand-purple/10 rounded-full blur-3xl translate-y-1/3 -translate-x-1/4 animate-pulse"></div>
+    
+    <!-- Dotted Grid pattern -->
+    <div class="absolute inset-0 bg-grid-pattern opacity-40"></div>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-4 py-24 md:py-32 text-center">
+      <div class="mb-6">
+        <span class="inline-flex items-center gap-2 px-4 py-2 bg-brand-indigo/15 border border-brand-indigo/30 rounded-full text-indigo-300 text-xs font-semibold tracking-wider uppercase shadow-3d-sm">
+          <span>✨</span> Trusted by millions of freelancers worldwide
+        </span>
+      </div>
+
+      <h1 class="text-4xl md:text-7xl font-display font-extrabold mb-6 leading-tight tracking-tight text-white">
+        The <span class="bg-gradient-to-r from-brand-green via-emerald-400 to-brand-blue bg-clip-text text-transparent">World's Work</span> Marketplace
+      </h1>
+      
+      <p class="text-lg md:text-xl text-slate-300 mb-10 max-w-3xl mx-auto font-medium">
+        Connect with skilled freelancers and scale your projects. Find proven experts in any skill, anytime.
+      </p>
+      
+      <!-- Hero Search Form -->
+      <div class="w-full max-w-2xl mx-auto px-2 sm:px-0">
+        <form action="{% url 'marketplace:services_listing' %}" method="GET" class="flex flex-col sm:flex-row items-center gap-3 bg-white dark:bg-dark-card rounded-2xl overflow-hidden shadow-3d-lg p-2 border border-slate-100 dark:border-dark-border/80">
+          <div class="pl-3 text-gray-400 hidden sm:block">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </div>
+          <input 
+            type="text" 
+            name="search"
+            placeholder="What service are you looking for?" 
+            class="w-full sm:flex-1 py-3 px-3 sm:px-2 text-gray-800 dark:text-white dark:bg-transparent outline-none text-base font-semibold"
+          />
+          <button 
+            type="submit" 
+            class="w-full sm:w-auto btn-success px-8 py-3 rounded-xl font-bold whitespace-nowrap"
+          >
+            Search
+          </button>
+        </form>
+      </div>
+
+      <!-- Quick Browse Links -->
+      <div class="mt-8 flex flex-wrap justify-center items-center gap-3">
+        <span class="text-slate-400 text-sm">Quick browse:</span>
+        <a href="{% url 'marketplace:jobs_listing' %}" class="text-brand-blue hover:text-brand-purple text-sm font-bold transition">
+          Browse Jobs
+        </a>
+        <span class="text-slate-600 font-bold">•</span>
+        <a href="{% url 'marketplace:services_listing' %}" class="text-brand-blue hover:text-brand-purple text-sm font-bold transition">
+          Browse Services
+        </a>
+      </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-8 max-w-6xl mx-auto px-4 py-12 border-t border-slate-800/60">
+      <div class="text-center">
+        <p class="text-3xl md:text-4xl font-display font-extrabold text-white mb-1">5M+</p>
+        <p class="text-slate-400 text-xs font-bold tracking-wider uppercase">Active Freelancers</p>
+      </div>
+      <div class="text-center">
+        <p class="text-3xl md:text-4xl font-display font-extrabold text-white mb-1">1000+</p>
+        <p class="text-slate-400 text-xs font-bold tracking-wider uppercase">Job Categories</p>
+      </div>
+      <div class="text-center">
+        <p class="text-3xl md:text-4xl font-display font-extrabold text-white mb-1">98%</p>
+        <p class="text-slate-400 text-xs font-bold tracking-wider uppercase">Client Satisfaction</p>
+      </div>
+      <div class="text-center">
+        <p class="text-3xl md:text-4xl font-display font-extrabold text-white mb-1">24/7</p>
+        <p class="text-slate-400 text-xs font-bold tracking-wider uppercase">Escrow Support</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="py-20 bg-gray-50/50 dark:bg-dark/30 border-y border-slate-100 dark:border-dark-border/40">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-4xl font-display font-extrabold text-gray-900 dark:text-white mb-4">Why Choose Us?</h2>
+        <p class="text-lg text-slate-500 dark:text-slate-400">Everything you need to hire, collaborate, and get paid safely</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="bg-white dark:bg-dark-card rounded-2xl p-8 hover-3d border border-gray-100 dark:border-dark-border/60 text-center shadow-3d-sm">
+          <div class="w-14 h-14 bg-brand-indigo/10 dark:bg-brand-indigo/20 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-3d-sm text-brand-indigo">
+            <i data-lucide="zap" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-lg font-display font-bold text-gray-900 dark:text-white mb-2">Fast & Easy</h3>
+          <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">Post a job or hire a gig in minutes with instant matching.</p>
+        </div>
+
+        <div class="bg-white dark:bg-dark-card rounded-2xl p-8 hover-3d border border-gray-100 dark:border-dark-border/60 text-center shadow-3d-sm">
+          <div class="w-14 h-14 bg-emerald-50 dark:bg-emerald-950/40 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-3d-sm text-brand-green">
+            <i data-lucide="shield" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-lg font-display font-bold text-gray-900 dark:text-white mb-2">Secure Escrow</h3>
+          <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">Payments are held safe in escrow until you approve the work.</p>
+        </div>
+
+        <div class="bg-white dark:bg-dark-card rounded-2xl p-8 hover-3d border border-gray-100 dark:border-dark-border/60 text-center shadow-3d-sm">
+          <div class="w-14 h-14 bg-blue-50 dark:bg-blue-950/40 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-3d-sm text-brand-blue">
+            <i data-lucide="users" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-lg font-display font-bold text-gray-900 dark:text-white mb-2">Verified Talent</h3>
+          <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">Access top-rated professionals with verified reviews and badges.</p>
+        </div>
+
+        <div class="bg-white dark:bg-dark-card rounded-2xl p-8 hover-3d border border-gray-100 dark:border-dark-border/60 text-center shadow-3d-sm">
+          <div class="w-14 h-14 bg-purple-50 dark:bg-purple-950/40 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-3d-sm text-brand-purple">
+            <i data-lucide="trending-up" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-lg font-display font-bold text-gray-900 dark:text-white mb-2">Scale Faster</h3>
+          <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">Grow your business or freelance agency with seamless tools.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Categories Section -->
+  <section class="max-w-6xl mx-auto px-4 py-20">
+    <div class="mb-12">
+      <h2 class="text-3xl md:text-4xl font-display font-extrabold mb-4 text-gray-900 dark:text-white">Explore Popular Categories</h2>
+      <p class="text-lg text-slate-500 dark:text-slate-400">Find the right talent for every type of digital project</p>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+      <!-- Programming & Tech -->
+      <a href="{% url 'marketplace:services_listing' %}?category=Programming%20%26%20Tech" class="group relative rounded-2xl overflow-hidden shadow-3d-md hover:shadow-3d-lg cursor-pointer border border-gray-200/40 dark:border-dark-border/50 transition-all h-48 bg-white dark:bg-dark-card">
+        <div class="absolute inset-0 bg-gradient-to-t from-gray-950/85 via-gray-950/50 to-gray-950/20 group-hover:from-gray-950/95 transition-colors z-10"></div>
+        <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=400" alt="Programming" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+        <div class="absolute inset-0 z-20 flex flex-col items-center justify-end text-center p-5">
+          <div class="text-brand-green mb-2.5 group-hover:scale-110 transition-transform">
+            <i data-lucide="code" class="w-8 h-8"></i>
+          </div>
+          <h3 class="font-display font-bold text-white text-sm sm:text-base leading-snug">Programming & Tech</h3>
+        </div>
+      </a>
+
+      <!-- Graphics & Design -->
+      <a href="{% url 'marketplace:services_listing' %}?category=Graphics%20%26%20Design" class="group relative rounded-2xl overflow-hidden shadow-3d-md hover:shadow-3d-lg cursor-pointer border border-gray-200/40 dark:border-dark-border/50 transition-all h-48 bg-white dark:bg-dark-card">
+        <div class="absolute inset-0 bg-gradient-to-t from-gray-950/85 via-gray-950/50 to-gray-950/20 group-hover:from-gray-950/95 transition-colors z-10"></div>
+        <img src="https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&q=80&w=400" alt="Design" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+        <div class="absolute inset-0 z-20 flex flex-col items-center justify-end text-center p-5">
+          <div class="text-pink-400 mb-2.5 group-hover:scale-110 transition-transform">
+            <i data-lucide="palette" class="w-8 h-8"></i>
+          </div>
+          <h3 class="font-display font-bold text-white text-sm sm:text-base leading-snug">Graphics & Design</h3>
+        </div>
+      </a>
+
+      <!-- Video & Animation -->
+      <a href="{% url 'marketplace:services_listing' %}?category=Video%20%26%20Animation" class="group relative rounded-2xl overflow-hidden shadow-3d-md hover:shadow-3d-lg cursor-pointer border border-gray-200/40 dark:border-dark-border/50 transition-all h-48 bg-white dark:bg-dark-card">
+        <div class="absolute inset-0 bg-gradient-to-t from-gray-950/85 via-gray-950/50 to-gray-950/20 group-hover:from-gray-950/95 transition-colors z-10"></div>
+        <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=400" alt="Video" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+        <div class="absolute inset-0 z-20 flex flex-col items-center justify-end text-center p-5">
+          <div class="text-purple-400 mb-2.5 group-hover:scale-110 transition-transform">
+            <i data-lucide="video" class="w-8 h-8"></i>
+          </div>
+          <h3 class="font-display font-bold text-white text-sm sm:text-base leading-snug">Video & Animation</h3>
+        </div>
+      </a>
+
+      <!-- Writing & Translation -->
+      <a href="{% url 'marketplace:services_listing' %}?category=Writing%20%26%20Translation" class="group relative rounded-2xl overflow-hidden shadow-3d-md hover:shadow-3d-lg cursor-pointer border border-gray-200/40 dark:border-dark-border/50 transition-all h-48 bg-white dark:bg-dark-card">
+        <div class="absolute inset-0 bg-gradient-to-t from-gray-950/85 via-gray-950/50 to-gray-950/20 group-hover:from-gray-950/95 transition-colors z-10"></div>
+        <img src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&q=80&w=400" alt="Writing" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+        <div class="absolute inset-0 z-20 flex flex-col items-center justify-end text-center p-5">
+          <div class="text-orange-400 mb-2.5 group-hover:scale-110 transition-transform">
+            <i data-lucide="pen-tool" class="w-8 h-8"></i>
+          </div>
+          <h3 class="font-display font-bold text-white text-sm sm:text-base leading-snug">Writing & Translation</h3>
+        </div>
+      </a>
+
+      <!-- Music & Audio -->
+      <a href="{% url 'marketplace:services_listing' %}?category=Music%20%26%20Audio" class="group relative rounded-2xl overflow-hidden shadow-3d-md hover:shadow-3d-lg cursor-pointer border border-gray-200/40 dark:border-dark-border/50 transition-all h-48 bg-white dark:bg-dark-card">
+        <div class="absolute inset-0 bg-gradient-to-t from-gray-950/85 via-gray-950/50 to-gray-950/20 group-hover:from-gray-950/95 transition-colors z-10"></div>
+        <img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&q=80&w=400" alt="Music" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+        <div class="absolute inset-0 z-20 flex flex-col items-center justify-end text-center p-5">
+          <div class="text-teal-400 mb-2.5 group-hover:scale-110 transition-transform">
+            <i data-lucide="music" class="w-8 h-8"></i>
+          </div>
+          <h3 class="font-display font-bold text-white text-sm sm:text-base leading-snug">Music & Audio</h3>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- CTA Banner Section -->
+  <section class="relative overflow-hidden py-16 my-8 bg-gradient-to-br from-brand-indigo via-brand-purple to-brand-pink rounded-3xl mx-4 max-w-6xl md:mx-auto border border-white/10 shadow-3d-lg text-white">
+    <div class="relative z-10 max-w-3xl mx-auto text-center px-6">
+      <h2 class="text-3xl md:text-5xl font-display font-extrabold mb-4 leading-tight">
+        Ready to Start Your Next Project?
+      </h2>
+      <p class="text-base md:text-lg text-indigo-50/90 mb-8 max-w-xl mx-auto">
+        Join thousands of businesses hiring talented freelancers with secure escrow protection and high-converting results.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+        {% if user.is_authenticated %}
+          <a href="{% url 'marketplace:create_job' %}" class="bg-white hover:bg-slate-100 text-brand-purple px-8 py-3.5 rounded-xl font-bold text-base transition-all hover:scale-105 shadow-lg">
+            Post a Job Now
+          </a>
+          <a href="{% url 'marketplace:services_listing' %}" class="border border-white/70 hover:bg-white/15 text-white px-8 py-3.5 rounded-xl font-bold text-base transition-all hover:scale-105">
+            Explore Services
+          </a>
+        {% else %}
+          <a href="{% url 'accounts:register' %}" class="bg-white hover:bg-slate-100 text-brand-purple px-8 py-3.5 rounded-xl font-bold text-base transition-all hover:scale-105 shadow-lg">
+            Get Started Today
+          </a>
+          <a href="{% url 'marketplace:jobs_listing' %}" class="border border-white/70 hover:bg-white/15 text-white px-8 py-3.5 rounded-xl font-bold text-base transition-all hover:scale-105">
+            Browse Jobs Now
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,301 @@
+{% extends 'base.html' %}
+{% load static currency_tags %}
+
+{% block title %}{{ service.title }} - FreelanceHub{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  
+  <!-- Breadcrumb -->
+  <div class="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-6">
+    <a href="{% url 'marketplace:home' %}" class="hover:text-brand-blue">Home</a>
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+    <a href="{% url 'marketplace:services_listing' %}" class="hover:text-brand-blue">Services</a>
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+    <span class="text-brand-blue">{{ service.category }}</span>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+    
+    <!-- Left 2 Cols: Main Gig Details & Reviews -->
+    <div class="lg:col-span-2 space-y-8">
+      
+      <!-- Title & Seller Overview -->
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-display font-extrabold text-gray-900 dark:text-white leading-tight mb-4">
+          {{ service.title }}
+        </h1>
+
+        <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
+          <a href="{% url 'accounts:profile' service.freelancer.id %}" class="flex items-center gap-2 font-bold text-gray-800 dark:text-gray-200 hover:text-brand-blue">
+            {% if service.freelancer.profile_picture %}
+              <img src="{{ service.freelancer.profile_picture }}" alt="{{ service.freelancer.display_name }}" class="w-8 h-8 rounded-full object-cover ring-2 ring-emerald-300 dark:ring-emerald-800" />
+            {% else %}
+              <div class="w-8 h-8 rounded-full bg-brand-green/20 text-brand-green font-bold flex items-center justify-center">
+                {{ service.freelancer.display_name|slice:":1" }}
+              </div>
+            {% endif %}
+            <span>{{ service.freelancer.display_name }}</span>
+          </a>
+
+          <span class="text-slate-300 dark:text-dark-border">|</span>
+
+          <div class="flex items-center gap-1 text-amber-500 font-bold">
+            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+            <span>{{ service.rating|default:"5.0" }}</span>
+            <span class="text-slate-400 font-normal">({{ service.reviews_count }} reviews)</span>
+          </div>
+
+          <span class="text-slate-300 dark:text-dark-border">|</span>
+
+          <span class="text-slate-500 flex items-center gap-1 font-semibold">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+            {{ service.freelancer.completed_jobs }} Orders Completed
+          </span>
+        </div>
+      </div>
+
+      <!-- Main Showcase Image -->
+      <div class="rounded-3xl overflow-hidden shadow-3d-lg border border-gray-200/60 dark:border-dark-border max-h-[480px]">
+        <img src="{{ service.image }}" alt="{{ service.title }}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=800';" />
+      </div>
+
+      <!-- Description Section -->
+      <div class="card p-8">
+        <h2 class="text-xl font-display font-bold text-gray-900 dark:text-white mb-4 pb-2 border-b border-gray-100 dark:border-dark-border">
+          About This Gig
+        </h2>
+        <div class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line space-y-4">
+          {{ service.description }}
+        </div>
+
+        {% if service.tags %}
+          <div class="mt-8 pt-6 border-t border-gray-100 dark:border-dark-border">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Related Tags</h4>
+            <div class="flex flex-wrap gap-2">
+              {% for t in service.tags %}
+                <span class="badge badge-blue text-xs font-semibold">{{ t }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Seller About Card -->
+      <div class="card p-8 bg-gradient-to-br from-gray-50/50 to-white dark:from-dark-card dark:to-dark">
+        <h3 class="text-xl font-display font-bold text-gray-900 dark:text-white mb-6">About the Seller</h3>
+        
+        <div class="flex items-start gap-4 mb-6">
+          {% if service.freelancer.profile_picture %}
+            <img src="{{ service.freelancer.profile_picture }}" alt="{{ service.freelancer.display_name }}" class="w-16 h-16 rounded-2xl object-cover ring-2 ring-emerald-300" />
+          {% else %}
+            <div class="w-16 h-16 rounded-2xl bg-brand-green/20 text-brand-green font-display font-bold text-2xl flex items-center justify-center">
+              {{ service.freelancer.display_name|slice:":1" }}
+            </div>
+          {% endif %}
+          <div>
+            <h4 class="text-lg font-bold text-gray-900 dark:text-white">{{ service.freelancer.display_name }}</h4>
+            <p class="text-xs text-slate-400">@{{ service.freelancer.username }} • {{ service.freelancer.country|default:"Global" }}</p>
+            <div class="flex items-center gap-2 mt-2">
+              <span class="badge badge-green text-xs">Level: {{ service.freelancer.freelancer_level_info.name }}</span>
+              {% if service.freelancer.is_top_rated %}
+                <span class="badge badge-purple text-xs">Top Rated</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+          {{ service.freelancer.bio|default:"Experienced digital professional committed to delivering premium quality work." }}
+        </p>
+
+        <a href="{% url 'accounts:profile' service.freelancer.id %}" class="btn-secondary text-xs font-bold py-2 px-4 inline-block">
+          View Complete Profile
+        </a>
+      </div>
+
+      <!-- Reviews & Feedback Section -->
+      <div class="card p-8">
+        <div class="flex justify-between items-center mb-6 pb-2 border-b border-gray-100 dark:border-dark-border">
+          <div>
+            <h3 class="text-xl font-display font-bold text-gray-900 dark:text-white">
+              Reviews ({{ reviews.count }})
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Average rating: {{ service.rating|default:"5.0" }} out of 5 stars</p>
+          </div>
+          <div class="flex items-center gap-1 text-2xl font-extrabold text-amber-500 font-display">
+            <i data-lucide="star" class="w-6 h-6 fill-current"></i> {{ service.rating|default:"5.0" }}
+          </div>
+        </div>
+
+        <!-- Post a Review Form if logged in and not owner -->
+        {% if user.is_authenticated and not is_owner %}
+          <form action="{% url 'marketplace:create_review' service.id %}" method="POST" class="mb-8 p-5 rounded-2xl bg-gray-50/80 dark:bg-dark/50 border border-gray-200/60 dark:border-dark-border space-y-3">
+            {% csrf_token %}
+            <h4 class="text-sm font-bold text-gray-900 dark:text-white">Leave a Review</h4>
+            <div class="flex items-center gap-3">
+              <label class="text-xs font-bold text-slate-500">Rating:</label>
+              <select name="rating" class="input-primary text-xs py-1.5 w-32 font-bold">
+                <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                <option value="3">⭐⭐⭐ (3/5)</option>
+                <option value="2">⭐⭐ (2/5)</option>
+                <option value="1">⭐ (1/5)</option>
+              </select>
+            </div>
+            <div>
+              <textarea name="comment" required rows="3" class="input-primary text-xs" placeholder="Share your experience working with this freelancer..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary text-xs font-bold py-2 px-5">Submit Review</button>
+          </form>
+        {% endif %}
+
+        <!-- Reviews List -->
+        <div class="space-y-6">
+          {% if reviews %}
+            {% for rev in reviews %}
+              <div class="pt-4 border-t border-gray-100 dark:border-dark-border/40 first:border-0 first:pt-0">
+                <div class="flex justify-between items-start mb-2">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-brand-blue/20 text-brand-blue font-bold text-xs flex items-center justify-center">
+                      {{ rev.client_name|slice:":1" }}
+                    </div>
+                    <div>
+                      <h4 class="font-bold text-sm text-gray-900 dark:text-white">{{ rev.client_name }}</h4>
+                      <p class="text-[11px] text-slate-400">{{ rev.created_at|date:"M d, Y" }}</p>
+                    </div>
+                  </div>
+                  <div class="flex text-amber-400 text-xs">
+                    {% for i in "12345" %}
+                      <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                    {% endfor %}
+                  </div>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed pl-12">
+                  {{ rev.comment }}
+                </p>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-xs text-slate-400 text-center py-6">No client reviews posted yet. Be the first to order!</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Sticky Pricing & Escrow Order Box -->
+    <div class="lg:col-span-1">
+      <div class="sticky top-24 space-y-6">
+        
+        <div class="card p-6 border-2 border-gray-200/80 dark:border-dark-border/90 shadow-3d-lg">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Fixed Escrow Price</span>
+              <div class="text-3xl font-display font-black text-brand-green mt-1" id="display-total-price">
+                {% format_price service.price service.currency %}
+              </div>
+            </div>
+            <span class="badge badge-green text-xs font-bold">Standard Tier</span>
+          </div>
+
+          <div class="flex items-center gap-2 text-xs text-slate-500 font-semibold mb-6">
+            <i data-lucide="clock" class="w-4 h-4 text-brand-blue"></i>
+            <span>{{ service.delivery_time }} Delivery</span>
+            <span class="mx-1">•</span>
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>
+            <span>Protected Payout</span>
+          </div>
+
+          <form action="{% url 'marketplace:create_order' service.id %}" method="POST" class="space-y-4">
+            {% csrf_token %}
+
+            <!-- Add-ons Selection if any -->
+            {% if addons %}
+              <div class="pt-4 border-t border-gray-100 dark:border-dark-border">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Optional Add-ons</h4>
+                <div class="space-y-2">
+                  {% for ad in addons %}
+                    <label class="flex items-start gap-3 p-3 rounded-xl border border-gray-100 dark:border-dark-border hover:bg-gray-50/50 dark:hover:bg-dark/40 cursor-pointer transition">
+                      <input 
+                        type="checkbox" 
+                        name="addons" 
+                        value="{{ ad.id }}" 
+                        data-price="{{ ad.price }}"
+                        onchange="recalculatePrice()"
+                        class="mt-1 rounded text-brand-blue" 
+                      />
+                      <div class="flex-1 text-xs">
+                        <div class="flex justify-between items-center">
+                          <span class="font-bold text-gray-800 dark:text-gray-200">{{ ad.title }}</span>
+                          <span class="font-extrabold text-brand-green">+{% format_price ad.price service.currency %}</span>
+                        </div>
+                        {% if ad.description %}
+                          <p class="text-[11px] text-slate-400 mt-0.5">{{ ad.description }}</p>
+                        {% endif %}
+                      </div>
+                    </label>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+
+            <!-- Order Action Button -->
+            {% if user.is_authenticated %}
+              {% if is_owner %}
+                <button type="button" disabled class="w-full btn-secondary text-sm font-bold py-3.5 opacity-60 cursor-not-allowed">
+                  This is your own gig
+                </button>
+              {% else %}
+                <button type="submit" class="w-full btn-success text-base font-bold py-3.5 shadow-lg flex items-center justify-center gap-2">
+                  <i data-lucide="lock" class="w-4 h-4"></i> Continue to Escrow (${{ service.price|floatformat:0 }})
+                </button>
+              {% endif %}
+            {% else %}
+              <a href="{% url 'accounts:login' %}?next={{ request.get_full_path }}" class="w-full btn-primary text-center block text-sm font-bold py-3.5 shadow-lg">
+                Log In to Place Order
+              </a>
+            {% endif %}
+          </form>
+
+          <!-- Contact Seller button -->
+          {% if not is_owner %}
+            <form action="{% url 'chat:start_conversation' %}" method="POST" class="mt-3">
+              {% csrf_token %}
+              <input type="hidden" name="receiver_id" value="{{ service.freelancer.id }}">
+              <button type="submit" class="w-full btn-secondary text-xs font-bold py-3 flex items-center justify-center gap-2">
+                <i data-lucide="message-square" class="w-4 h-4"></i> Contact Seller
+              </button>
+            </form>
+          {% endif %}
+        </div>
+
+        <!-- Escrow Guarantee Badge -->
+        <div class="card p-5 bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-100 dark:border-emerald-900/40 text-xs space-y-2">
+          <div class="flex items-center gap-2 font-bold text-emerald-800 dark:text-emerald-300">
+            <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
+            <span>FreelanceHub Money-Back Guarantee</span>
+          </div>
+          <p class="text-emerald-900/80 dark:text-emerald-300/80 text-[11px] leading-relaxed">
+            Funds are held securely in escrow until you approve the delivered work. If deliverables do not match expectations, open a dispute for admin review.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const basePrice = {{ service.price }};
+  const rate = {{ currency_rate }};
+  const symbol = '{{ currency_symbol }}';
+
+  function recalculatePrice() {
+    let total = basePrice;
+    document.querySelectorAll('input[name="addons"]:checked').forEach(cb => {
+      total += parseFloat(cb.getAttribute('data-price') || 0);
+    });
+    const converted = total * (symbol === '₹' ? 80 : 1);
+    document.getElementById('display-total-price').innerText = symbol + converted.toFixed(symbol === '₹' ? 0 : 2);
+  }
+</script>
+{% endblock %}

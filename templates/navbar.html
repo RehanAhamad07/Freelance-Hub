@@ -1,0 +1,295 @@
+{% load static currency_tags %}
+<nav class="fixed top-0 left-0 w-full z-50 bg-white/80 dark:bg-dark/80 backdrop-blur-md border-b border-gray-200/50 dark:border-dark-border/40 transition-all duration-300">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-16">
+      
+      <!-- Brand Logo -->
+      <div class="flex-shrink-0 flex items-center">
+        <a href="{% if user.is_authenticated %}{% url 'accounts:dashboard' %}{% else %}{% url 'marketplace:home' %}{% endif %}" class="text-2xl font-display font-extrabold tracking-tighter bg-gradient-to-r from-brand-green to-emerald-500 bg-clip-text text-transparent hover:scale-102 transition-transform">
+          freelance<span class="text-gray-900 dark:text-white font-medium">hub.</span>
+        </a>
+      </div>
+      
+      <!-- Desktop Navigation Menu -->
+      <div class="hidden md:flex items-center space-x-5">
+        <!-- Theme Toggle -->
+        <button onclick="toggleDarkMode()" type="button" aria-label="Toggle Theme" class="text-gray-500 dark:text-gray-400 hover:text-brand-indigo hover:scale-110 transition p-2 rounded-full hover:bg-gray-100 dark:hover:bg-dark-border/50">
+          <i data-lucide="moon" class="theme-toggle-icon w-5 h-5"></i>
+        </button>
+        
+        <!-- Search bar -->
+        <form action="{% url 'marketplace:services_listing' %}" method="GET" class="relative flex items-center">
+          <input 
+            type="text" 
+            name="search" 
+            placeholder="Find services..." 
+            value="{{ request.GET.search|default:'' }}"
+            class="bg-gray-100/80 dark:bg-dark/60 text-gray-900 dark:text-white rounded-full pl-4 pr-10 py-1.5 outline-none text-sm border border-gray-200/50 dark:border-dark-border focus:border-brand-blue/80 focus:bg-white dark:focus:bg-dark-card transition-all w-48 focus:w-64"
+          />
+          <button type="submit" class="absolute right-3 text-gray-400 hover:text-brand-blue transition">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- Main links -->
+        {% if user.is_authenticated %}
+          <a href="{% url 'accounts:dashboard' %}" class="nav-link-hover">Dashboard</a>
+        {% else %}
+          <a href="{% url 'marketplace:home' %}" class="nav-link-hover">Home</a>
+        {% endif %}
+        <a href="{% url 'marketplace:services_listing' %}" class="nav-link-hover">Services</a>
+        <a href="{% url 'marketplace:jobs_listing' %}" class="nav-link-hover">Jobs</a>
+        
+        {% if user.is_authenticated %}
+          <div class="flex items-center gap-1.5 sm:gap-2 mr-2">
+            <!-- Messages Link -->
+            <a href="{% url 'chat:chat_inbox' %}" class="relative p-2.5 text-gray-500 hover:text-brand-blue hover:bg-blue-50 dark:hover:bg-brand-blue/10 dark:hover:text-brand-blue rounded-full transition duration-300" title="Messages">
+              <i data-lucide="message-square" class="w-5 h-5"></i>
+            </a>
+
+            <!-- Saved Items Link -->
+            <a href="{% url 'accounts:saved_items' %}" class="relative p-2.5 text-gray-500 hover:text-brand-pink hover:bg-pink-50 dark:hover:bg-brand-pink/10 dark:hover:text-brand-pink rounded-full transition duration-300" title="Saved Items">
+              <i data-lucide="heart" class="w-5 h-5"></i>
+            </a>
+
+            <!-- Currency Selector -->
+            <form action="{% url 'accounts:change_currency' %}" method="POST" id="currency-form-nav" class="inline-block m-0">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <select 
+                name="currency" 
+                onchange="document.getElementById('currency-form-nav').submit()"
+                class="bg-gray-50/90 dark:bg-dark-card/60 border border-gray-200/60 dark:border-dark-border/60 text-xs font-bold text-gray-700 dark:text-gray-300 rounded-full py-1.5 px-3 outline-none cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-800 transition"
+              >
+                <option value="USD" {% if preferred_currency == 'USD' %}selected{% endif %}>$ USD</option>
+                <option value="INR" {% if preferred_currency == 'INR' %}selected{% endif %}>₹ INR</option>
+              </select>
+            </form>
+
+            <!-- Wallet Balance Pill -->
+            <a href="{% url 'accounts:transactions' %}" title="View Wallet Balance & Transactions" class="flex items-center bg-emerald-50/90 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 rounded-full px-3 py-1 ml-1 shadow-3d-sm hover:scale-105 transition">
+              <span class="text-xs font-extrabold text-brand-green">
+                {% format_price user.wallet_balance 'USD' %}
+              </span>
+            </a>
+            
+            <!-- Notification Bell with Dropdown -->
+            <div class="relative" id="notification-dropdown-container">
+              <button 
+                type="button"
+                id="notif-toggle-btn"
+                onclick="toggleNotificationDropdown()"
+                class="relative p-2.5 text-gray-500 hover:text-brand-purple hover:bg-purple-50 dark:hover:bg-brand-purple/10 dark:hover:text-brand-purple rounded-full transition duration-300"
+              >
+                <i data-lucide="bell" class="w-5 h-5"></i>
+                {% if user_unread_notifications_count > 0 %}
+                  <span id="notif-counter-badge" class="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-gradient-to-r from-red-500 to-brand-pink border-2 border-white dark:border-dark-card rounded-full animate-pulse">
+                    {{ user_unread_notifications_count }}
+                  </span>
+                {% endif %}
+              </button>
+
+              <!-- Notifications Dropdown Menu -->
+              <div id="notification-dropdown" class="hidden absolute right-0 mt-3 w-80 sm:w-96 glass-dropdown rounded-2xl z-50 overflow-hidden shadow-3d-lg dark:shadow-3d-dark-lg">
+                <div class="p-4 border-b border-gray-100 dark:border-dark-border/60 flex justify-between items-center bg-gray-50/50 dark:bg-dark-card/50">
+                  <h3 class="font-bold text-gray-900 dark:text-white font-display">Notifications</h3>
+                  {% if user_unread_notifications_count > 0 %}
+                    <form action="{% url 'marketplace:mark_all_notifications_read' %}" method="POST" class="inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <button type="submit" class="text-xs font-bold text-brand-blue hover:text-brand-indigo transition">
+                        Mark all read
+                      </button>
+                    </form>
+                  {% endif %}
+                </div>
+                <div class="max-h-80 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800/60">
+                  {% if user_recent_notifications %}
+                    {% for notif in user_recent_notifications %}
+                      <a 
+                        href="{% if notif.link %}{{ notif.link }}{% else %}#{% endif %}" 
+                        class="p-4 hover:bg-gray-50 dark:hover:bg-gray-800/80 transition flex gap-3 items-start {% if not notif.is_read %}bg-blue-50/50 dark:bg-blue-900/15{% endif %}"
+                      >
+                        <div class="mt-0.5 p-2 rounded-full shrink-0 {% if not notif.is_read %}bg-blue-100 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400{% else %}bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400{% endif %}">
+                          <i data-lucide="{% if notif.type == 'transaction_credit' or notif.type == 'proposal_accepted' %}check-circle-2{% else %}bell{% endif %}" class="w-4 h-4"></i>
+                        </div>
+                        <div class="flex-1">
+                          <p class="text-xs sm:text-sm {% if not notif.is_read %}font-bold text-gray-900 dark:text-white{% else %}font-medium text-gray-600 dark:text-gray-300{% endif %}">
+                            {{ notif.message }}
+                          </p>
+                          <p class="text-[11px] text-gray-400 mt-1">
+                            {{ notif.created_at|timesince }} ago
+                          </p>
+                        </div>
+                        {% if not notif.is_read %}
+                          <div class="w-2 h-2 rounded-full bg-blue-500 mt-2 shrink-0"></div>
+                        {% endif %}
+                      </a>
+                    {% endfor %}
+                  {% else %}
+                    <div class="p-6 text-center text-sm text-gray-500">No notifications yet.</div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+
+            <!-- User Avatar & Dropdown -->
+            <div class="relative" id="user-menu-container">
+              <button 
+                type="button" 
+                id="user-menu-btn"
+                onclick="toggleUserMenu()"
+                class="flex items-center ml-2 border-l border-gray-200/60 dark:border-gray-700/60 pl-3 hover:scale-105 transition cursor-pointer outline-none"
+              >
+                {% if user.profile_picture %}
+                  <img src="{{ user.profile_picture }}" alt="{{ user.display_name }}" class="w-9 h-9 rounded-full object-cover aspect-square ring-2 ring-emerald-200 dark:ring-emerald-900 shadow-sm" />
+                {% else %}
+                  <div class="w-9 h-9 rounded-full bg-gradient-to-br from-brand-green to-emerald-500 flex items-center justify-center font-bold text-white text-sm shadow-sm">
+                    {{ user.display_name|slice:":1"|upper }}
+                  </div>
+                {% endif %}
+              </button>
+
+              <!-- User Menu Dropdown -->
+              <div id="user-menu-dropdown" class="hidden absolute right-0 mt-3 w-52 glass-dropdown rounded-2xl z-50 overflow-hidden shadow-3d-lg dark:shadow-3d-dark-lg py-2">
+                <div class="px-4 py-2 border-b border-gray-100 dark:border-dark-border/50">
+                  <p class="text-xs text-gray-400 font-medium">Signed in as</p>
+                  <p class="text-sm font-bold text-gray-900 dark:text-white truncate">{{ user.display_name }}</p>
+                </div>
+                <a href="{% url 'accounts:profile' user.id %}" class="block px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800/40 hover:text-brand-indigo transition">
+                  <i data-lucide="user" class="inline w-4 h-4 mr-2"></i> Profile
+                </a>
+                <a href="{% url 'accounts:dashboard' %}" class="block px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800/40 hover:text-brand-indigo transition">
+                  <i data-lucide="layout-dashboard" class="inline w-4 h-4 mr-2"></i> Dashboard
+                </a>
+                <a href="{% url 'accounts:transactions' %}" class="block px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800/40 hover:text-brand-indigo transition">
+                  <i data-lucide="credit-card" class="inline w-4 h-4 mr-2"></i> Transactions
+                </a>
+                {% if user.is_portal_admin %}
+                  <a href="{% url 'accounts:admin_dashboard' %}" class="block px-4 py-2 text-sm text-brand-purple font-bold hover:bg-purple-50 dark:hover:bg-purple-950/20 transition">
+                    <i data-lucide="shield" class="inline w-4 h-4 mr-2"></i> Admin Portal
+                  </a>
+                {% endif %}
+                <a href="{% url 'marketplace:create_job' %}" class="block px-4 py-2 text-sm text-brand-green font-bold hover:bg-green-50 dark:hover:bg-green-950/20 transition">
+                  <i data-lucide="briefcase" class="inline w-4 h-4 mr-2"></i> Post a Job
+                </a>
+                <a href="{% url 'marketplace:create_service' %}" class="block px-4 py-2 text-sm text-brand-blue font-bold hover:bg-blue-50 dark:hover:bg-blue-950/20 transition">
+                  <i data-lucide="plus-circle" class="inline w-4 h-4 mr-2"></i> Post a Gig
+                </a>
+                <div class="h-px bg-gray-100 dark:bg-dark-border my-1"></div>
+                <form action="{% url 'accounts:logout' %}" method="POST" class="m-0">
+                  {% csrf_token %}
+                  <button type="submit" class="w-full text-left px-4 py-2 text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 transition">
+                    <i data-lucide="log-out" class="inline w-4 h-4 mr-2"></i> Logout
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <!-- Unauthenticated Menu -->
+          <form action="{% url 'accounts:change_currency' %}" method="POST" id="currency-form-guest" class="inline-block m-0">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <select 
+              name="currency" 
+              onchange="document.getElementById('currency-form-guest').submit()"
+              class="bg-gray-50/90 dark:bg-dark-card/60 border border-gray-200/60 dark:border-dark-border/60 text-xs font-bold text-gray-700 dark:text-gray-300 rounded-full py-1.5 px-3 outline-none cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-800 transition mr-2"
+            >
+              <option value="USD" {% if preferred_currency == 'USD' %}selected{% endif %}>$ USD</option>
+              <option value="INR" {% if preferred_currency == 'INR' %}selected{% endif %}>₹ INR</option>
+            </select>
+          </form>
+          <a href="{% url 'accounts:login' %}" class="font-bold text-sm text-gray-700 dark:text-gray-300 hover:text-brand-indigo transition">Log in</a>
+          <a href="{% url 'accounts:register' %}" class="btn-success text-xs font-bold px-5 py-2">Join</a>
+        {% endif %}
+      </div>
+
+      <!-- Mobile Hamburger Button -->
+      <div class="flex items-center md:hidden gap-3">
+        <button onclick="toggleDarkMode()" type="button" class="text-gray-500 dark:text-gray-400 p-2">
+          <i data-lucide="moon" class="theme-toggle-icon w-5 h-5"></i>
+        </button>
+        <button onclick="toggleMobileNav()" type="button" class="text-gray-700 dark:text-gray-200 p-2">
+          <i data-lucide="menu" id="mobile-menu-icon" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Dropdown Navigation -->
+  <div id="mobile-nav" class="hidden md:hidden bg-white dark:bg-dark-card border-b border-gray-200 dark:border-dark-border px-4 pt-3 pb-6 space-y-3">
+    <form action="{% url 'marketplace:services_listing' %}" method="GET" class="relative">
+      <input 
+        type="text" 
+        name="search" 
+        placeholder="Find services..." 
+        value="{{ request.GET.search|default:'' }}"
+        class="w-full bg-gray-100 dark:bg-dark text-gray-900 dark:text-white rounded-xl pl-4 pr-10 py-2.5 outline-none text-sm"
+      />
+      <button type="submit" class="absolute right-3 top-3 text-gray-400">
+        <i data-lucide="search" class="w-4 h-4"></i>
+      </button>
+    </form>
+
+    <div class="flex flex-col space-y-2 pt-2">
+      {% if user.is_authenticated %}
+        <a href="{% url 'accounts:dashboard' %}" class="font-bold py-2 text-gray-800 dark:text-gray-200">Dashboard</a>
+        <a href="{% url 'chat:chat_inbox' %}" class="font-bold py-2 text-gray-800 dark:text-gray-200">Messages</a>
+        <a href="{% url 'accounts:saved_items' %}" class="font-bold py-2 text-gray-800 dark:text-gray-200">Saved Items</a>
+        <a href="{% url 'accounts:transactions' %}" class="font-bold py-2 text-gray-800 dark:text-gray-200">Wallet & Transactions ({% format_price user.wallet_balance 'USD' %})</a>
+        <a href="{% url 'accounts:profile' user.id %}" class="font-bold py-2 text-gray-800 dark:text-gray-200">Profile</a>
+        {% if user.is_portal_admin %}
+          <a href="{% url 'accounts:admin_dashboard' %}" class="font-bold py-2 text-brand-purple">Admin Portal</a>
+        {% endif %}
+        <a href="{% url 'marketplace:create_job' %}" class="font-bold py-2 text-brand-green">Post a Job</a>
+        <a href="{% url 'marketplace:create_service' %}" class="font-bold py-2 text-brand-blue">Post a Gig</a>
+        <form action="{% url 'accounts:logout' %}" method="POST" class="pt-2">
+          {% csrf_token %}
+          <button type="submit" class="w-full text-left font-bold text-red-500 py-2">Logout</button>
+        </form>
+      {% else %}
+        <a href="{% url 'marketplace:home' %}" class="font-bold py-2 text-gray-800 dark:text-gray-200">Home</a>
+        <a href="{% url 'marketplace:services_listing' %}" class="font-bold py-2 text-gray-800 dark:text-gray-200">Services</a>
+        <a href="{% url 'marketplace:jobs_listing' %}" class="font-bold py-2 text-gray-800 dark:text-gray-200">Jobs</a>
+        <div class="flex gap-4 pt-3">
+          <a href="{% url 'accounts:login' %}" class="btn-secondary flex-1 text-center py-2.5">Log in</a>
+          <a href="{% url 'accounts:register' %}" class="btn-success flex-1 text-center py-2.5">Join</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<script>
+  function toggleNotificationDropdown() {
+    const dropdown = document.getElementById('notification-dropdown');
+    dropdown.classList.toggle('hidden');
+    const userMenu = document.getElementById('user-menu-dropdown');
+    if (userMenu) userMenu.classList.add('hidden');
+  }
+
+  function toggleUserMenu() {
+    const userMenu = document.getElementById('user-menu-dropdown');
+    userMenu.classList.toggle('hidden');
+    const notif = document.getElementById('notification-dropdown');
+    if (notif) notif.classList.add('hidden');
+  }
+
+  function toggleMobileNav() {
+    const mobileNav = document.getElementById('mobile-nav');
+    mobileNav.classList.toggle('hidden');
+  }
+
+  // Close dropdowns on outside click
+  document.addEventListener('click', (e) => {
+    const notifBox = document.getElementById('notification-dropdown-container');
+    const userBox = document.getElementById('user-menu-container');
+    if (notifBox && !notifBox.contains(e.target)) {
+      document.getElementById('notification-dropdown')?.classList.add('hidden');
+    }
+    if (userBox && !userBox.contains(e.target)) {
+      document.getElementById('user-menu-dropdown')?.classList.add('hidden');
+    }
+  });
+</script>

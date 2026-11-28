@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create a New Gig - FreelanceHub{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-10">
+  <div class="mb-8">
+    <h1 class="text-3xl font-display font-extrabold text-gray-900 dark:text-white tracking-tight">
+      Create a New Gig
+    </h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+      Showcase your specialized skills and attract clients worldwide.
+    </p>
+  </div>
+
+  <div class="card p-8 border border-gray-200/60 dark:border-dark-border/80 shadow-3d-lg">
+    <form action="{% url 'marketplace:create_service' %}" method="POST" class="space-y-6">
+      {% csrf_token %}
+
+      <!-- Title -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+          Gig Title
+        </label>
+        <input 
+          type="text" 
+          name="title" 
+          required 
+          placeholder="I will build a high-performance web app with Django and Tailwind..." 
+          class="input-primary text-base font-semibold"
+        />
+        <p class="text-xs text-slate-400 mt-1">Make your title clear and direct. Start with "I will...".</p>
+      </div>
+
+      <!-- Category & Delivery Time -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+            Category
+          </label>
+          <select name="category" required class="input-primary font-semibold">
+            <option value="Programming & Tech">Programming & Tech</option>
+            <option value="Graphics & Design">Graphics & Design</option>
+            <option value="Video & Animation">Video & Animation</option>
+            <option value="Writing & Translation">Writing & Translation</option>
+            <option value="Music & Audio">Music & Audio</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+            Delivery Time
+          </label>
+          <select name="deliveryTime" required class="input-primary font-semibold">
+            <option value="1 Day">1 Day (Express)</option>
+            <option value="2 Days">2 Days</option>
+            <option value="3 Days" selected>3 Days</option>
+            <option value="5 Days">5 Days</option>
+            <option value="7 Days">7 Days (1 Week)</option>
+            <option value="14 Days">14 Days (2 Weeks)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Price & Tags -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+            Price (in USD $)
+          </label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-2.5 font-bold text-gray-400">$</span>
+            <input 
+              type="number" 
+              name="price" 
+              step="any" 
+              min="5" 
+              required 
+              placeholder="50" 
+              class="input-primary pl-8 text-base font-bold"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+            Search Tags (comma-separated)
+          </label>
+          <input 
+            type="text" 
+            name="tags" 
+            placeholder="Django, Python, Backend, API" 
+            class="input-primary"
+          />
+        </div>
+      </div>
+
+      <!-- Image URL -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+          Cover Image URL (Optional)
+        </label>
+        <input 
+          type="url" 
+          name="image" 
+          placeholder="https://images.unsplash.com/..." 
+          class="input-primary"
+        />
+        <p class="text-xs text-slate-400 mt-1">Leave empty to automatically use a curated category cover image.</p>
+      </div>
+
+      <!-- Detailed Description -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+          Gig Description
+        </label>
+        <textarea 
+          name="description" 
+          rows="6" 
+          required 
+          placeholder="Describe your service in detail: what deliverables are included, your development methodology, and why clients should choose you..." 
+          class="input-primary"
+        ></textarea>
+      </div>
+
+      <!-- Add-ons Builder -->
+      <div class="pt-6 border-t border-gray-100 dark:border-dark-border">
+        <div class="flex justify-between items-center mb-4">
+          <div>
+            <h4 class="font-display font-bold text-gray-900 dark:text-white text-base">Service Add-ons (Optional)</h4>
+            <p class="text-xs text-slate-400">Offer extra features, faster delivery, or bonus deliverables.</p>
+          </div>
+          <button type="button" onclick="addAddonRow()" class="btn-secondary text-xs py-1.5 px-3">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Extra
+          </button>
+        </div>
+
+        <div id="addons-container" class="space-y-3">
+          <!-- Dynamically populated or empty -->
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-4 pt-6 border-t border-gray-100 dark:border-dark-border">
+        <a href="{% url 'marketplace:services_listing' %}" class="btn-secondary py-3 px-6">Cancel</a>
+        <button type="submit" class="btn-success py-3 px-8 text-base font-bold shadow-lg">Publish Gig</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function addAddonRow() {
+    const container = document.getElementById('addons-container');
+    const div = document.createElement('div');
+    div.className = 'grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl bg-gray-50/80 dark:bg-dark/40 border border-gray-200/60 dark:border-dark-border items-center';
+    div.innerHTML = `
+      <input type="text" name="addon_title[]" placeholder="Extra Title (e.g. 24h Delivery)" required class="input-primary text-xs py-2" />
+      <div class="relative">
+        <span class="absolute left-3 top-2 font-bold text-gray-400 text-xs">$</span>
+        <input type="number" name="addon_price[]" placeholder="Price ($)" required class="input-primary pl-7 text-xs py-2 font-bold" />
+      </div>
+      <div class="flex gap-2">
+        <input type="text" name="addon_desc[]" placeholder="Short description" class="input-primary text-xs py-2 flex-1" />
+        <button type="button" onclick="this.parentElement.parentElement.remove()" class="text-red-500 hover:text-red-700 px-2">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+    `;
+    container.appendChild(div);
+    lucide.createIcons();
+  }
+</script>
+{% endblock %}

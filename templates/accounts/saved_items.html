@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load static currency_tags %}
+
+{% block title %}Saved Items - FreelanceHub{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <div class="mb-8">
+    <h1 class="text-3xl font-display font-extrabold text-gray-900 dark:text-white tracking-tight">
+      Saved Items
+    </h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+      Gigs and job postings bookmarked for quick review.
+    </p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="flex gap-4 border-b border-gray-200 dark:border-dark-border mb-8">
+    <button onclick="switchSavedTab('services')" id="tab-btn-services" class="pb-3 font-bold text-sm border-b-2 border-brand-pink text-brand-pink flex items-center gap-2">
+      <i data-lucide="heart" class="w-4 h-4 fill-current"></i> Saved Services ({{ saved_services.count }})
+    </button>
+    <button onclick="switchSavedTab('jobs')" id="tab-btn-jobs" class="pb-3 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-gray-900 dark:hover:text-white flex items-center gap-2">
+      <i data-lucide="briefcase" class="w-4 h-4"></i> Saved Jobs ({{ saved_jobs.count }})
+    </button>
+  </div>
+
+  <!-- SAVED SERVICES TAB -->
+  <div id="tab-services" class="space-y-6">
+    {% if saved_services %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        {% for item in saved_services %}
+          {% with service=item.service %}
+            <div class="card overflow-hidden hover-3d flex flex-col justify-between">
+              <div>
+                <div class="relative h-44 overflow-hidden">
+                  <img src="{{ service.image }}" alt="{{ service.title }}" class="w-full h-full object-cover" />
+                  <span class="absolute top-2 left-2 bg-white/90 dark:bg-dark-card/90 backdrop-blur-md px-2 py-0.5 rounded text-[10px] font-bold">
+                    {{ service.category }}
+                  </span>
+                  <form action="{% url 'accounts:toggle_save_service' service.id %}" method="POST" class="absolute top-2 right-2 m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="p-1.5 rounded-full bg-white/90 dark:bg-dark-card/90 text-pink-500 shadow hover:scale-110 transition">
+                      <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
+                    </button>
+                  </form>
+                </div>
+                <div class="p-4">
+                  <h4 class="font-bold text-sm text-gray-900 dark:text-white line-clamp-2 mb-2">
+                    <a href="{% url 'marketplace:service_detail' service.id %}" class="hover:text-brand-blue">
+                      {{ service.title }}
+                    </a>
+                  </h4>
+                  <div class="flex items-center gap-2 text-xs text-slate-500">
+                    <span class="text-amber-500 font-bold">★ {{ service.rating|default:"5.0" }}</span>
+                    <span>by {{ service.freelancer.display_name }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="px-4 py-3 border-t border-gray-100 dark:border-dark-border flex items-center justify-between bg-gray-50/50 dark:bg-dark/40">
+                <span class="text-xs text-slate-400">Starting at</span>
+                <span class="text-sm font-extrabold text-brand-green">{% format_price service.price service.currency %}</span>
+              </div>
+            </div>
+          {% endwith %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card p-12 text-center text-slate-400">
+        <i data-lucide="heart" class="w-12 h-12 mx-auto mb-3 text-slate-300"></i>
+        <p class="text-base font-bold text-gray-700 dark:text-gray-300">No saved services</p>
+        <p class="text-xs mt-1 mb-4">Click the heart icon on any gig card to save it here.</p>
+        <a href="{% url 'marketplace:services_listing' %}" class="btn-primary text-xs">Explore Services</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- SAVED JOBS TAB -->
+  <div id="tab-jobs" class="space-y-4 hidden">
+    {% if saved_jobs %}
+      <div class="space-y-4">
+        {% for item in saved_jobs %}
+          {% with job=item.job %}
+            <div class="card p-6 border border-gray-100 dark:border-dark-border hover-3d flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="badge badge-purple text-[10px]">{{ job.category }}</span>
+                  <span class="text-xs text-slate-400">Posted by {{ job.client.display_name }} • {{ job.delivery_time }}</span>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white">
+                  <a href="{% url 'marketplace:job_detail' job.id %}" class="hover:text-brand-blue">
+                    {{ job.title }}
+                  </a>
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{{ job.description }}</p>
+                <div class="flex flex-wrap gap-1.5 mt-3">
+                  {% for s in job.skills %}
+                    <span class="badge badge-blue text-[10px]">{{ s }}</span>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <div class="flex flex-row md:flex-col items-center md:items-end justify-between w-full md:w-auto gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-gray-100 dark:border-dark-border">
+                <span class="text-xl font-display font-black text-brand-green">{% format_price job.budget job.currency %}</span>
+                <div class="flex gap-2">
+                  <form action="{% url 'accounts:toggle_save_job' job.id %}" method="POST" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-secondary text-xs py-1.5 px-3">Remove</button>
+                  </form>
+                  <a href="{% url 'marketplace:job_detail' job.id %}" class="btn-primary text-xs py-1.5 px-4">View Job</a>
+                </div>
+              </div>
+            </div>
+          {% endwith %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card p-12 text-center text-slate-400">
+        <i data-lucide="briefcase" class="w-12 h-12 mx-auto mb-3 text-slate-300"></i>
+        <p class="text-base font-bold text-gray-700 dark:text-gray-300">No saved jobs</p>
+        <p class="text-xs mt-1 mb-4">Click the bookmark or heart icon on any job to save it here.</p>
+        <a href="{% url 'marketplace:jobs_listing' %}" class="btn-primary text-xs">Browse Jobs</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  function switchSavedTab(tab) {
+    if (tab === 'services') {
+      document.getElementById('tab-services').classList.remove('hidden');
+      document.getElementById('tab-jobs').classList.add('hidden');
+      document.getElementById('tab-btn-services').classList.add('border-brand-pink', 'text-brand-pink');
+      document.getElementById('tab-btn-services').classList.remove('border-transparent', 'text-slate-500');
+      document.getElementById('tab-btn-jobs').classList.remove('border-brand-pink', 'text-brand-pink');
+      document.getElementById('tab-btn-jobs').classList.add('border-transparent', 'text-slate-500');
+    } else {
+      document.getElementById('tab-jobs').classList.remove('hidden');
+      document.getElementById('tab-services').classList.add('hidden');
+      document.getElementById('tab-btn-jobs').classList.add('border-brand-pink', 'text-brand-pink');
+      document.getElementById('tab-btn-jobs').classList.remove('border-transparent', 'text-slate-500');
+      document.getElementById('tab-btn-services').classList.remove('border-brand-pink', 'text-brand-pink');
+      document.getElementById('tab-btn-services').classList.add('border-transparent', 'text-slate-500');
+    }
+  }
+</script>
+{% endblock %}
